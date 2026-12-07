@@ -21,10 +21,12 @@ import ddclient_protocols as dp
 
 # ddclient raises daemon=0 to 60 seconds and loops: a single pass needs a
 # copy of the configuration without the daemon line. The pass uses the same
-# user and cache as the daemon, which reads the cache again on its next cycle
+# user and cache as the daemon, which reads the cache again on its next cycle.
+# --timeout: a provider that does not answer would hold each request for the
+# default 120 seconds
 once = (
     'umask 077; sed "/^daemon=/d" /config/ddclient.conf > /tmp/once.conf && '
-    f'ddclient --foreground --force --verbose --file /tmp/once.conf --cache {dp.CACHE_PATH}; '
+    f'ddclient --foreground --force --verbose --timeout=20 --file /tmp/once.conf --cache {dp.CACHE_PATH}; '
     'rc=$?; rm -f /tmp/once.conf; exit $rc'
 )
 # A host change restarts the container: wait for it instead of failing
@@ -35,9 +37,9 @@ for _ in range(30):
 
 try:
     result = subprocess.run(["podman", "exec", "--user", "abc", "ddclient-app", "sh", "-c", once],
-                            capture_output=True, text=True, timeout=120)
+                            capture_output=True, text=True, timeout=300)
 except subprocess.TimeoutExpired:
-    agent.assert_exp(False, "ddclient did not finish within 120 seconds")
+    agent.assert_exp(False, "ddclient did not finish within 300 seconds")
 print(result.stdout + result.stderr, file=sys.stderr)
 # ddclient exits 1 when a host fails: the per host status tells which one
 agent.assert_exp(result.returncode in [0, 1], "cannot run ddclient in the ddclient-app container")
