@@ -14,6 +14,7 @@
 import json
 import subprocess
 import sys
+import time
 
 import agent
 import ddclient_protocols as dp
@@ -26,6 +27,12 @@ once = (
     f'ddclient --foreground --force --verbose --file /tmp/once.conf --cache {dp.CACHE_PATH}; '
     'rc=$?; rm -f /tmp/once.conf; exit $rc'
 )
+# A host change restarts the container: wait for it instead of failing
+for _ in range(30):
+    if subprocess.run(["podman", "container", "exists", "ddclient-app"]).returncode == 0:
+        break
+    time.sleep(1)
+
 try:
     result = subprocess.run(["podman", "exec", "--user", "abc", "ddclient-app", "sh", "-c", once],
                             capture_output=True, text=True, timeout=120)
