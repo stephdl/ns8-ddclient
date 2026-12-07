@@ -6,7 +6,6 @@
   },
   "status": {
     "title": "Status",
-    "app_instance": "App instance",
     "services": "Service | Services",
     "app_images": "App image | App images",
     "app_volumes": "App volume | App volumes",
@@ -19,8 +18,15 @@
     "no_services": "No services",
     "no_images": "No images",
     "no_volumes": "No volumes",
-    "open_webapp": "Open ddclient",
     "configure": "Configure",
+    "application": "Application",
+    "restart_application": "Restart application",
+    "restart_module_warning": "Are you sure you want to restart {name}? The service will be briefly unavailable during the restart.",
+    "go_to_node_details": "Go to node details",
+    "failed_services": "Failed services",
+    "all_services_running": "All services are running",
+    "search_images": "Search images",
+    "search_volumes": "Search volumes",
     "hosts_count": "{count} host | {count} hosts",
     "hosts_in_error": "{count} in error"
   },
@@ -98,7 +104,8 @@
     "add-host": "Add host",
     "alter-host": "Edit host",
     "remove-host": "Delete host",
-    "update-hosts": "Update hosts"
+    "update-hosts": "Update hosts",
+    "restart-module": "Restart module"
   },
   "error": {
     "error": "Error",
