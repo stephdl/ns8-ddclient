@@ -333,6 +333,21 @@ Check if a second host is added
     ${config} =    Get configuration
     Length Should Be    ${config}[hosts]    2
 
+Check if hosts added at the same time are all kept
+    # NS8 runs module tasks in parallel: without a lock the last writer wins
+    ${rc} =    Execute Command
+    ...    bash -c 'for i in 1 2 3; do api-cli run module/${module_id}/add-host --data "{\\"host\\":\\"p$i.${TEST_HOST}\\",\\"protocol\\":\\"duckdns\\",\\"server\\":\\"${NO_SERVER}\\",\\"password\\":\\"token$i\\"}" >/dev/null & done; wait'
+    ...    return_rc=True  return_stdout=False
+    Should Be Equal As Integers    ${rc}  0
+    ${config} =    Get configuration
+    ${names} =    Evaluate    [h["host"] for h in $config["hosts"]]
+    FOR    ${i}    IN    1    2    3
+        Should Contain    ${names}    p${i}.${TEST_HOST}
+        ${entry} =    Evaluate    [h for h in $config["hosts"] if h["host"] == "p${i}.${TEST_HOST}"][0]
+        Should Be Equal    ${entry}[stored_secrets]    ${{["password"]}}
+        Execute Command    api-cli run module/${module_id}/remove-host --data '{"id":"${entry}[id]"}'
+    END
+
 Check if the global settings are applied
     ${rc} =    Execute Command
     ...    api-cli run module/${module_id}/configure-module --data '{"ddclient_daemon":"600","ddclient_ip_source":"static","ddclient_staticv4":"192.0.2.20","ddclient_staticv6":""}'
