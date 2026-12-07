@@ -52,19 +52,19 @@
         <cv-tile light>
           <div v-if="hosts.length" class="toolbar mg-bottom">
             <NsButton
+              kind="primary"
+              :icon="Add20"
+              :disabled="loading.getConfiguration"
+              @click="showAddHost"
+              >{{ $t("hosts.add_host") }}</NsButton
+            >
+            <NsButton
               kind="secondary"
               :icon="Restart20"
               :loading="loading.updateHosts"
               :disabled="loading.getConfiguration || loading.updateHosts"
               @click="updateHosts"
               >{{ $t("hosts.update_now") }}</NsButton
-            >
-            <NsButton
-              kind="primary"
-              :icon="Add20"
-              :disabled="loading.getConfiguration"
-              @click="showAddHost"
-              >{{ $t("hosts.add_host") }}</NsButton
             >
           </div>
           <NsDataTable
@@ -727,7 +727,6 @@ export default {
 
 .toolbar {
   display: flex;
-  justify-content: flex-end;
   gap: $spacing-03;
 }
 
