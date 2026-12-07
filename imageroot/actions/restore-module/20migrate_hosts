@@ -12,14 +12,9 @@
 #
 
 import json
-import os
 import sys
 
 import ddclient_protocols as dp
 
 request = json.load(sys.stdin)
-
-if not os.path.exists(dp.HOSTS_FILE):
-    hosts, secrets = dp.migrate_single_host(request['environment'], dp.read_secret_file())
-    dp.write_secrets(secrets)
-    dp.write_hosts(hosts)
+dp.migrate_if_needed(request['environment'])

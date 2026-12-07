@@ -233,9 +233,9 @@ def read_cache():
 
 def host_status(cache, host):
     """Tell what ddclient last did for host, from its cache line."""
-    if cache is None or host not in cache:
+    line = None if cache is None else cache.get(host.lower())
+    if line is None:
         return None
-    line = cache[host]
     mtime = int(line.get("mtime") or 0)
     atime = int(line.get("atime") or 0)
     # ddclient drops status-ipv4 when an attempt fails, and keeps the
@@ -256,6 +256,22 @@ def host_status(cache, host):
     }
 
 
+def migrate_if_needed(environ):
+    """Move a single host layout to the host list, unless hosts exist.
+    Decide from the data: create-module writes an empty hosts.json before a
+    restore brings back an old backup without one."""
+    if not environ.get("DDCLIENT_HOST") or read_hosts():
+        return []
+    old = read_secret_file()
+    hosts, secrets = migrate_single_host(environ, old)
+    # Keep the old keys until hosts.json is written: a crash in between
+    # leaves a state the next run can migrate again
+    write_secrets({**old, **secrets})
+    write_hosts(hosts)
+    write_secrets(secrets)
+    return hosts
+
+
 def parse_cache(text):
     """Parse the ddclient cache: one "key=value,key=value host" line per host.
     Return {host: {key: value}}."""
@@ -267,5 +283,5 @@ def parse_cache(text):
         fields, _, host = line.rpartition(" ")
         if not host:
             continue
-        status[host] = dict(pair.split("=", 1) for pair in fields.split(",") if "=" in pair)
+        status[host.lower()] = dict(pair.split("=", 1) for pair in fields.split(",") if "=" in pair)
     return status
