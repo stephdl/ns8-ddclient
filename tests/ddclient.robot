@@ -64,7 +64,9 @@ Get configuration
 
 Find host
     [Arguments]    ${config}    ${id}
-    ${entry} =    Evaluate    [h for h in $config["hosts"] if h["id"] == $id][0]
+    # Recent Robot Framework hides $var inside a comprehension: compare a
+    # plain string instead
+    ${entry} =    Evaluate    [h for h in $config["hosts"] if h["id"] == "${id}"][0]
     RETURN    ${entry}
 
 Render in a scratch directory
