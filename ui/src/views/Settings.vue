@@ -46,7 +46,7 @@
               :hide-selected="false"
               :invalid-message="$t(error.ddclient_daemon)"
               :label="$t('settings.select_ddclient_daemon_renew')"
-              class="mg-bottom"
+              class="mg-bottom maxwidth"
               :disabled="loading.getConfiguration || loading.configureModule"
             >
               <cv-dropdown-item selected value="300">{{
