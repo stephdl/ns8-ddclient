@@ -6,9 +6,9 @@
 #
 
 #
-# Render config/ddclient.conf from the module environment, password.env and
-# etc/protocols.json. The host entry carries only the variables the selected
-# protocol declares in ddclient 4.0.0.
+# Render config/ddclient.conf from the module environment, hosts.json,
+# password.env and etc/protocols.json. Each host entry carries only the
+# variables its protocol declares in ddclient 4.0.0.
 #
 
 import os
@@ -26,12 +26,10 @@ def quote(value):
     return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
 
-def host_entry():
-    protocol = os.getenv("DDCLIENT_PROTOCOL", "")
-    host = os.getenv("DDCLIENT_HOST", "")
-    if not host:
-        return []
-    values = dp.entry_values(protocol, host, os.environ, dp.read_secrets())
+def host_entry(entry, secrets, ipv6_assignments):
+    protocol = entry["protocol"]
+    host = entry["host"]
+    values = dp.host_values(entry, secrets)
     error = dp.entry_error(protocol, host, values)
     if error:
         # Not a failure of the unit: a non-zero exit here would also fail
@@ -46,7 +44,7 @@ def host_entry():
         return []
 
     pdef = dp.load()[protocol]
-    assignments = ["protocol=" + protocol, "server=" + quote(os.getenv("DDCLIENT_SERVER") or pdef["server"])]
+    assignments = ["protocol=" + protocol, "server=" + quote(entry.get("server") or pdef["server"])]
     for var in pdef["vars"]:
         name = var["name"]
         if not values[name]:
@@ -54,22 +52,37 @@ def host_entry():
         if var["secret"]:
             # The value stays in the container environment (--env-file), so
             # no character in it can break the configuration file
-            assignments.append(f"{name}_env={dp.env_name(name)}")
+            assignments.append(f"{name}_env={dp.secret_key(name, entry['id'])}")
         else:
             assignments.append(f"{name}={quote(values[name])}")
+    if entry.get("ipv6"):
+        assignments += ipv6_assignments
     return [a + ", \\" for a in assignments] + [host]
 
 
+def address_settings():
+    """Return the global IPv4 lines and the IPv6 assignments a host entry
+    adds when it publishes an AAAA record."""
+    if os.getenv("DDCLIENT_IP_SOURCE") == "static":
+        ipv4 = ["usev4=ipv4, ipv4=" + quote(os.getenv("DDCLIENT_STATICV4", ""))]
+        staticv6 = os.getenv("DDCLIENT_STATICV6", "")
+        ipv6 = ["usev6=ipv6", "ipv6=" + quote(staticv6)] if staticv6 else []
+    else:
+        ipv4 = ["usev4=webv4, webv4=" + quote(os.getenv("DDCLIENT_WEBV4") or dp.IP_DEFAULTS["DDCLIENT_WEBV4"])]
+        ipv6 = ["usev6=webv6", "webv6=" + quote(os.getenv("DDCLIENT_WEBV6") or dp.IP_DEFAULTS["DDCLIENT_WEBV6"])]
+    return ipv4, ipv6
+
+
 def main():
+    ipv4_lines, ipv6_assignments = address_settings()
     lines = [
         "daemon=" + (os.getenv("DDCLIENT_DAEMON") or "300"),
         "pid=/var/run/ddclient/ddclient.pid",
         "ssl=yes",
-        "usev4=webv4, webv4=api.ipify.org",
-    ]
-    if os.getenv("DDCLIENT_IPV6"):
-        lines.append("usev6=webv6, webv6=api6.ipify.org")
-    lines += host_entry()
+    ] + ipv4_lines
+    secrets = dp.read_secret_file()
+    for entry in dp.read_hosts():
+        lines += host_entry(entry, secrets, ipv6_assignments)
 
     os.makedirs("config", exist_ok=True)
     with open("config/ddclient.conf", "w") as fp:

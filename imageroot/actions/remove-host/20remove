@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+import json
+import sys
+
+import ddclient_protocols as dp
+
+data = json.load(sys.stdin)
+hosts = dp.read_hosts()
+remaining = [entry for entry in hosts if entry["id"] != data["id"]]
+if len(remaining) == len(hosts):
+    dp.fail_validation("id", "host_not_found")
+
+stale = [dp.secret_key(name, data["id"]) for name in dp.SECRET_NAMES]
+dp.write_secrets({key: value for key, value in dp.read_secret_file().items() if key not in stale})
+dp.write_hosts(remaining)

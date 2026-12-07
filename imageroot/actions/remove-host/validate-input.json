@@ -1,0 +1,22 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Remove a dynamic DNS host",
+    "$id": "http://nethserver.org/json-schema/task/input/ddclient/remove-host",
+    "description": "Remove a dynamic DNS host",
+    "examples": [
+        {
+            "id": "a1b2c3d4"
+        }
+    ],
+    "type": "object",
+    "required": [
+        "id"
+    ],
+    "properties": {
+        "id": {
+            "type": "string",
+            "description": "Host identifier, as returned by add-host and get-configuration",
+            "pattern": "^[0-9a-f]{8}$"
+        }
+    }
+}

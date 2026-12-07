@@ -1,153 +1,203 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Get ddclient settings",
-  "$id": "http://nethserver.org/json-schema/task/input/ddclient/get-configuration",
-  "description": "Get ddclient settings",
-  "examples": [
-    {
-      "ddclient_host": "ddclient.domain.org",
-      "ddclient_server": "ddclient.domain.org",
-      "ddclient_login": "admin",
-      "ddclient_password": "",
-      "ddclient_protocol": "dyndns2",
-      "ddclient_daemon": "300",
-      "ddclient_ipv6": false,
-      "ddclient_apikey": "",
-      "ddclient_secretapikey": "",
-      "ddclient_root_domain": "",
-      "ddclient_stored_secrets": [
-        "password"
-      ],
-      "ddclient_entry_error": null
-    }
-  ],
-  "type": "object",
-  "required": [
-    "ddclient_host",
-    "ddclient_server",
-    "ddclient_login",
-    "ddclient_password",
-    "ddclient_protocol",
-    "ddclient_daemon",
-    "ddclient_ipv6",
-    "ddclient_apikey",
-    "ddclient_secretapikey",
-    "ddclient_root_domain",
-    "ddclient_stored_secrets",
-    "ddclient_entry_error"
-  ],
-  "properties": {
-    "ddclient_daemon": {
-      "type": "string",
-      "description": "Enable ddclient daemon"
-    },
-    "ddclient_ipv6": {
-      "type": "boolean",
-      "description": "Enable ddclient ipv6"
-    },
-    "ddclient_host": {
-      "description": "Host name for the application, like 'ddclient.domain.org' or an empty string",
-      "oneOf": [
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Get ddclient settings",
+    "$id": "http://nethserver.org/json-schema/task/output/ddclient/get-configuration",
+    "description": "Get ddclient settings and the status of each host",
+    "examples": [
         {
-          "type": "string",
-          "pattern": "^$"
-        },
-        {
-          "type": "string",
-          "format": "hostname",
-          "pattern": "\\."
+            "ddclient_daemon": "300",
+            "ddclient_ip_source": "web",
+            "ddclient_webv4": "api.ipify.org",
+            "ddclient_webv6": "api6.ipify.org",
+            "ddclient_staticv4": "",
+            "ddclient_staticv6": "",
+            "hosts": [
+                {
+                    "id": "a1b2c3d4",
+                    "host": "home.example.com",
+                    "protocol": "dyndns2",
+                    "server": "",
+                    "login": "user",
+                    "root_domain": "",
+                    "ipv6": false,
+                    "stored_secrets": [
+                        "password"
+                    ],
+                    "entry_error": null,
+                    "status": {
+                        "state": "good",
+                        "state_ipv6": "",
+                        "ipv4": "203.0.113.10",
+                        "ipv6": "",
+                        "mtime": 1796636656,
+                        "atime": 1796636656
+                    }
+                }
+            ]
         }
-      ]
-    },
-    "ddclient_server": {
-      "description": "Host name for the api server, like 'ddclient.domain.org' or an empty string for the protocol default",
-      "oneOf": [
-        {
-          "type": "string",
-          "pattern": "^$"
+    ],
+    "type": "object",
+    "required": [
+        "ddclient_daemon",
+        "ddclient_ip_source",
+        "ddclient_webv4",
+        "ddclient_webv6",
+        "ddclient_staticv4",
+        "ddclient_staticv6",
+        "hosts"
+    ],
+    "properties": {
+        "ddclient_daemon": {
+            "type": "string",
+            "description": "Update interval in seconds"
         },
-        {
-          "type": "string",
-          "format": "hostname",
-          "pattern": "\\."
-        }
-      ]
-    },
-    "ddclient_login": {
-      "type": "string",
-      "description": "Login for the api server"
-    },
-    "ddclient_password": {
-      "type": "string",
-      "description": "Always an empty string: the password is not sent back"
-    },
-    "ddclient_protocol": {
-      "type": "string",
-      "description": "Protocol for the api server"
-    },
-    "ddclient_apikey": {
-      "type": "string",
-      "description": "Always an empty string: the API key is not sent back"
-    },
-    "ddclient_secretapikey": {
-      "type": "string",
-      "description": "Always an empty string: the secret API key is not sent back"
-    },
-    "ddclient_root_domain": {
-      "description": "Root domain of ddclient_host, for the porkbun protocol, or an empty string",
-      "oneOf": [
-        {
-          "type": "string",
-          "pattern": "^$"
+        "ddclient_ip_source": {
+            "type": "string",
+            "enum": [
+                "web",
+                "static"
+            ]
         },
-        {
-          "type": "string",
-          "format": "hostname",
-          "pattern": "\\."
-        }
-      ]
-    },
-    "ddclient_stored_secrets": {
-      "type": "array",
-      "description": "Secrets that have a stored value, so an empty field keeps them",
-      "items": {
-        "type": "string",
-        "enum": [
-          "password",
-          "apikey",
-          "secretapikey"
-        ]
-      }
-    },
-    "ddclient_entry_error": {
-      "description": "Why the host entry is not written, or null when it is",
-      "oneOf": [
-        {
-          "type": "null"
+        "ddclient_webv4": {
+            "type": "string"
         },
-        {
-          "type": "object",
-          "required": [
-            "error",
-            "field"
-          ],
-          "properties": {
-            "error": {
-              "type": "string",
-              "enum": [
-                "unsupported_protocol",
-                "required",
-                "invalid",
-                "root_domain"
-              ]
-            },
-            "field": {
-              "type": "string",
-              "description": "The protocol name, or the missing or invalid variable"
+        "ddclient_webv6": {
+            "type": "string"
+        },
+        "ddclient_staticv4": {
+            "type": "string"
+        },
+        "ddclient_staticv6": {
+            "type": "string"
+        },
+        "hosts": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "host",
+                    "protocol",
+                    "server",
+                    "login",
+                    "root_domain",
+                    "ipv6",
+                    "stored_secrets",
+                    "entry_error",
+                    "status"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}$"
+                    },
+                    "host": {
+                        "type": "string"
+                    },
+                    "protocol": {
+                        "type": "string"
+                    },
+                    "server": {
+                        "type": "string",
+                        "description": "Provider API server, or an empty string for the protocol default"
+                    },
+                    "login": {
+                        "type": "string"
+                    },
+                    "root_domain": {
+                        "type": "string"
+                    },
+                    "ipv6": {
+                        "type": "boolean"
+                    },
+                    "stored_secrets": {
+                        "type": "array",
+                        "description": "Secrets that have a stored value, so an empty field keeps them",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "password",
+                                "apikey",
+                                "secretapikey"
+                            ]
+                        }
+                    },
+                    "entry_error": {
+                        "description": "Why the host entry is not written, or null when it is",
+                        "oneOf": [
+                            {
+                                "type": "null"
+                            },
+                            {
+                                "type": "object",
+                                "required": [
+                                    "error",
+                                    "field"
+                                ],
+                                "properties": {
+                                    "error": {
+                                        "type": "string",
+                                        "enum": [
+                                            "unsupported_protocol",
+                                            "required",
+                                            "invalid",
+                                            "root_domain"
+                                        ]
+                                    },
+                                    "field": {
+                                        "type": "string",
+                                        "description": "The protocol name, or the missing or invalid variable"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "status": {
+                        "description": "What ddclient last did for the host, read from its cache. Null when the container is down or the host was never tried",
+                        "oneOf": [
+                            {
+                                "type": "null"
+                            },
+                            {
+                                "type": "object",
+                                "required": [
+                                    "state",
+                                    "state_ipv6",
+                                    "ipv4",
+                                    "ipv6",
+                                    "mtime",
+                                    "atime"
+                                ],
+                                "properties": {
+                                    "state": {
+                                        "type": "string",
+                                        "description": "ddclient status of the last IPv4 attempt, like 'good' or 'nochg', 'failed' when it failed, 'unknown' otherwise"
+                                    },
+                                    "state_ipv6": {
+                                        "type": "string"
+                                    },
+                                    "ipv4": {
+                                        "type": "string",
+                                        "description": "Last IPv4 address sent successfully"
+                                    },
+                                    "ipv6": {
+                                        "type": "string",
+                                        "description": "Last IPv6 address sent successfully"
+                                    },
+                                    "mtime": {
+                                        "type": "integer",
+                                        "description": "Time of the last successful update, 0 if none"
+                                    },
+                                    "atime": {
+                                        "type": "integer",
+                                        "description": "Time of the last attempt"
+                                    }
+                                }
+                            }
+                        ]
+                    }
+                }
             }
-          }
         }
-      ]
     }
-  }
 }

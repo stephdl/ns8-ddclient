@@ -1,0 +1,11 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Add a dynamic DNS host output",
+    "$id": "http://nethserver.org/json-schema/task/output/ddclient/add-host",
+    "examples": [{"id": "a1b2c3d4"}],
+    "type": "object",
+    "required": ["id"],
+    "properties": {
+        "id": {"type": "string", "pattern": "^[0-9a-f]{8}$"}
+    }
+}

@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+import agent
+import ddclient_protocols as dp
+
+agent.set_env("DDCLIENT_DAEMON", "300")
+for key, default in dp.IP_DEFAULTS.items():
+    agent.set_env(key, default)
+dp.write_hosts([])
+dp.write_secrets({})
