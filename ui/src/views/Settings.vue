@@ -36,119 +36,97 @@
       <cv-column>
         <cv-tile light>
           <cv-form @submit.prevent="configureModule">
-            <!-- advanced options -->
-            <cv-accordion ref="accordion" class="maxwidth mg-bottom">
-              <cv-accordion-item :open="toggleAccordion[0]">
-                <template slot="title">{{ $t("settings.advanced") }}</template>
-                <template slot="content">
-                  <cv-dropdown
-                    :light="true"
-                    :value="ddclient_daemon"
-                    v-model="ddclient_daemon"
-                    :up="false"
-                    :inline="false"
-                    :helper-text="$t('settings.ddclient_daemon_helper_text')"
-                    :hide-selected="false"
-                    :invalid-message="$t(error.ddclient_daemon)"
-                    :label="$t('settings.select_ddclient_daemon_renew')"
-                    class="mg-bottom"
-                    :disabled="
-                      loading.getConfiguration || loading.configureModule
-                    "
-                  >
-                    <cv-dropdown-item selected value="300">{{
-                      $t("settings.ddclient_daemon_300s")
-                    }}</cv-dropdown-item>
-                    <cv-dropdown-item value="600">{{
-                      $t("settings.ddclient_daemon_600s")
-                    }}</cv-dropdown-item>
-                    <cv-dropdown-item value="900">{{
-                      $t("settings.ddclient_daemon_900s")
-                    }}</cv-dropdown-item>
-                    <cv-dropdown-item value="1200">{{
-                      $t("settings.ddclient_daemon_1200s")
-                    }}</cv-dropdown-item>
-                    <cv-dropdown-item value="1500">{{
-                      $t("settings.ddclient_daemon_1500s")
-                    }}</cv-dropdown-item>
-                    <cv-dropdown-item value="1800">{{
-                      $t("settings.ddclient_daemon_1800s")
-                    }}</cv-dropdown-item>
-                    <cv-dropdown-item value="3600">{{
-                      $t("settings.ddclient_daemon_3600s")
-                    }}</cv-dropdown-item>
-                  </cv-dropdown>
-                  <cv-radio-group :vertical="true" class="mg-bottom">
-                    <cv-radio-button
-                      v-model="ddclient_ip_source"
-                      name="ip_source"
-                      value="web"
-                      :label="$t('settings.ip_source_web')"
-                      :disabled="
-                        loading.getConfiguration || loading.configureModule
-                      "
-                    />
-                    <cv-radio-button
-                      v-model="ddclient_ip_source"
-                      name="ip_source"
-                      value="static"
-                      :label="$t('settings.ip_source_static')"
-                      :disabled="
-                        loading.getConfiguration || loading.configureModule
-                      "
-                    />
-                  </cv-radio-group>
-                  <template v-if="ddclient_ip_source === 'web'">
-                    <NsTextInput
-                      :label="$t('settings.ddclient_webv4')"
-                      placeholder="api.ipify.org"
-                      v-model.trim="ddclient_webv4"
-                      class="mg-bottom"
-                      :invalid-message="$t(error.ddclient_webv4)"
-                      :disabled="
-                        loading.getConfiguration || loading.configureModule
-                      "
-                      ref="ddclient_webv4"
-                    />
-                    <NsTextInput
-                      :label="$t('settings.ddclient_webv6')"
-                      placeholder="api6.ipify.org"
-                      v-model.trim="ddclient_webv6"
-                      class="mg-bottom"
-                      :invalid-message="$t(error.ddclient_webv6)"
-                      :disabled="
-                        loading.getConfiguration || loading.configureModule
-                      "
-                      ref="ddclient_webv6"
-                    />
-                  </template>
-                  <template v-else>
-                    <NsTextInput
-                      :label="$t('settings.ddclient_staticv4')"
-                      placeholder="203.0.113.10"
-                      v-model.trim="ddclient_staticv4"
-                      class="mg-bottom"
-                      :invalid-message="$t(error.ddclient_staticv4)"
-                      :disabled="
-                        loading.getConfiguration || loading.configureModule
-                      "
-                      ref="ddclient_staticv4"
-                    />
-                    <NsTextInput
-                      :label="$t('settings.ddclient_staticv6')"
-                      placeholder="2001:db8::10"
-                      v-model.trim="ddclient_staticv6"
-                      class="mg-bottom"
-                      :invalid-message="$t(error.ddclient_staticv6)"
-                      :disabled="
-                        loading.getConfiguration || loading.configureModule
-                      "
-                      ref="ddclient_staticv6"
-                    />
-                  </template>
-                </template>
-              </cv-accordion-item>
-            </cv-accordion>
+            <cv-dropdown
+              :light="true"
+              :value="ddclient_daemon"
+              v-model="ddclient_daemon"
+              :up="false"
+              :inline="false"
+              :helper-text="$t('settings.ddclient_daemon_helper_text')"
+              :hide-selected="false"
+              :invalid-message="$t(error.ddclient_daemon)"
+              :label="$t('settings.select_ddclient_daemon_renew')"
+              class="mg-bottom"
+              :disabled="loading.getConfiguration || loading.configureModule"
+            >
+              <cv-dropdown-item selected value="300">{{
+                $t("settings.ddclient_daemon_300s")
+              }}</cv-dropdown-item>
+              <cv-dropdown-item value="600">{{
+                $t("settings.ddclient_daemon_600s")
+              }}</cv-dropdown-item>
+              <cv-dropdown-item value="900">{{
+                $t("settings.ddclient_daemon_900s")
+              }}</cv-dropdown-item>
+              <cv-dropdown-item value="1200">{{
+                $t("settings.ddclient_daemon_1200s")
+              }}</cv-dropdown-item>
+              <cv-dropdown-item value="1500">{{
+                $t("settings.ddclient_daemon_1500s")
+              }}</cv-dropdown-item>
+              <cv-dropdown-item value="1800">{{
+                $t("settings.ddclient_daemon_1800s")
+              }}</cv-dropdown-item>
+              <cv-dropdown-item value="3600">{{
+                $t("settings.ddclient_daemon_3600s")
+              }}</cv-dropdown-item>
+            </cv-dropdown>
+            <cv-radio-group :vertical="true" class="mg-bottom">
+              <cv-radio-button
+                v-model="ddclient_ip_source"
+                name="ip_source"
+                value="web"
+                :label="$t('settings.ip_source_web')"
+                :disabled="loading.getConfiguration || loading.configureModule"
+              />
+              <cv-radio-button
+                v-model="ddclient_ip_source"
+                name="ip_source"
+                value="static"
+                :label="$t('settings.ip_source_static')"
+                :disabled="loading.getConfiguration || loading.configureModule"
+              />
+            </cv-radio-group>
+            <template v-if="ddclient_ip_source === 'web'">
+              <NsTextInput
+                :label="$t('settings.ddclient_webv4')"
+                placeholder="api.ipify.org"
+                v-model.trim="ddclient_webv4"
+                class="mg-bottom"
+                :invalid-message="$t(error.ddclient_webv4)"
+                :disabled="loading.getConfiguration || loading.configureModule"
+                ref="ddclient_webv4"
+              />
+              <NsTextInput
+                :label="$t('settings.ddclient_webv6')"
+                placeholder="api6.ipify.org"
+                v-model.trim="ddclient_webv6"
+                class="mg-bottom"
+                :invalid-message="$t(error.ddclient_webv6)"
+                :disabled="loading.getConfiguration || loading.configureModule"
+                ref="ddclient_webv6"
+              />
+            </template>
+            <template v-else>
+              <NsTextInput
+                :label="$t('settings.ddclient_staticv4')"
+                placeholder="203.0.113.10"
+                v-model.trim="ddclient_staticv4"
+                class="mg-bottom"
+                :invalid-message="$t(error.ddclient_staticv4)"
+                :disabled="loading.getConfiguration || loading.configureModule"
+                ref="ddclient_staticv4"
+              />
+              <NsTextInput
+                :label="$t('settings.ddclient_staticv6')"
+                placeholder="2001:db8::10"
+                v-model.trim="ddclient_staticv6"
+                class="mg-bottom"
+                :invalid-message="$t(error.ddclient_staticv6)"
+                :disabled="loading.getConfiguration || loading.configureModule"
+                ref="ddclient_staticv6"
+              />
+            </template>
             <cv-row v-if="error.configureModule">
               <cv-column>
                 <NsInlineNotification
@@ -208,7 +186,6 @@ export default {
       ddclient_webv6: "",
       ddclient_staticv4: "",
       ddclient_staticv6: "",
-      toggleAccordion: [false],
       loading: {
         getConfiguration: false,
         configureModule: false,
@@ -306,8 +283,6 @@ export default {
       this.ddclient_webv6 = config.ddclient_webv6;
       this.ddclient_staticv4 = config.ddclient_staticv4;
       this.ddclient_staticv6 = config.ddclient_staticv6;
-      // The static addresses live in the accordion: keep them in sight
-      this.toggleAccordion = [config.ddclient_ip_source === "static"];
 
       this.loading.getConfiguration = false;
     },
@@ -331,7 +306,6 @@ export default {
         this.error[param] = this.$te(key) ? key : "common.required";
 
         if (!focusAlreadySet && this.$refs[param]) {
-          this.toggleAccordion = [true];
           this.focusElement(param);
           focusAlreadySet = true;
         }
