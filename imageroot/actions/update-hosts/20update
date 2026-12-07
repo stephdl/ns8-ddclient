@@ -25,25 +25,28 @@ import ddclient_protocols as dp
 # --timeout: a provider that does not answer would hold each request for the
 # default 120 seconds
 once = (
-    'umask 077; sed "/^daemon=/d" /config/ddclient.conf > /tmp/once.conf && '
-    f'ddclient --foreground --force --verbose --timeout=20 --file /tmp/once.conf --cache {dp.CACHE_PATH}; '
-    'rc=$?; rm -f /tmp/once.conf; exit $rc'
+    'f=$(mktemp) && sed "/^daemon=/d" /config/ddclient.conf > "$f" && '
+    f'ddclient --foreground --force --verbose --timeout=20 --file "$f" --cache {dp.CACHE_PATH}; '
+    'rc=$?; rm -f "$f"; exit $rc'
 )
-# A host change restarts the container: wait for it instead of failing
-for _ in range(30):
-    if subprocess.run(["podman", "container", "exists", "ddclient-app"]).returncode == 0:
+# A host change restarts the container. The unit is active only once
+# ExecStartPost has copied the new configuration into it
+for _ in range(60):
+    if subprocess.run(["systemctl", "--user", "is-active", "--quiet", "ddclient-app.service"]).returncode == 0:
         break
     time.sleep(1)
 
-try:
-    result = subprocess.run(["podman", "exec", "--user", "abc", "ddclient-app", "sh", "-c", once],
-                            capture_output=True, text=True, timeout=300)
-except subprocess.TimeoutExpired:
-    agent.assert_exp(False, "ddclient did not finish within 300 seconds")
-print(result.stdout + result.stderr, file=sys.stderr)
-# ddclient exits 1 when a host fails: the per host status tells which one
-agent.assert_exp(result.returncode in [0, 1], "cannot run ddclient in the ddclient-app container")
+# One pass at a time: two passes would write the same cache
+with dp.locked("update.lock"):
+    try:
+        result = subprocess.run(["podman", "exec", "--user", "abc", "ddclient-app", "sh", "-c", once],
+                                capture_output=True, text=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        agent.assert_exp(False, "ddclient did not finish within 300 seconds")
+    print(result.stdout + result.stderr, file=sys.stderr)
+    # ddclient exits 1 when a host fails: the per host status tells which one
+    agent.assert_exp(result.returncode in [0, 1], "cannot run ddclient in the ddclient-app container")
 
 cache = dp.read_cache()
-hosts = [{"id": entry["id"], "host": entry["host"], "status": dp.host_status(cache, entry["host"])} for entry in dp.read_hosts()]
+hosts = [{"id": entry["id"], "host": entry["host"], "status": dp.host_status(cache, entry)} for entry in dp.read_hosts()]
 json.dump({"hosts": hosts}, fp=sys.stdout)
