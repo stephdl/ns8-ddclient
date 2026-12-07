@@ -193,8 +193,7 @@ sequenceDiagram
   restarts the services.
 - `restore-module/06copyenv` copies the global settings from the backup, `20migrate_hosts`
   migrates a 1.2.x backup the same way, and `50configure-module` applies the settings.
-- `clone-module/50Traefik` calls `configure-module` with the copied settings. Despite its
-  name, the module has no Traefik route.
+- `clone-module/50configure-module` calls `configure-module` with the copied settings.
 
 `migrate_if_needed()` decides from the data, not from the presence of `hosts.json`, and
 writes the new secrets before it removes the old ones, so an interrupted update can run

@@ -40,7 +40,6 @@
     "disabled": "Disabilitato",
     "configuring": "Configurazione in corso",
     "instance_configuration": "Configura ddclient",
-    "domain_already_used_in_traefik": "Dominio già in uso in Traefik",
     "host_pattern": "Deve essere un nome di dominio completamente qualificato valido",
     "host_format": "Deve essere un nome di dominio completamente qualificato valido",
     "ddclient_fqdn": "Nome di dominio dinamico (FQDN)",
