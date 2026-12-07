@@ -17,7 +17,7 @@ reponame="ddclient"
 # Node.js 25+ no longer ships Corepack, install it from npm
 # renovate: datasource=npm packageName=corepack
 corepack_version=0.36.0
-ddclient_image="docker.io/linuxserver/ddclient:v4.0.0-ls238"
+ddclient_image="docker.io/linuxserver/ddclient:v4.0.0-ls239"
 
 # Show the ddclient version in the About page: the module version does not
 # tell it. The tag looks like v4.0.0-ls238, keep 4.0.0
@@ -41,7 +41,7 @@ container=$(buildah from scratch)
 # Reuse existing nodebuilder-ddclient container, to speed up builds
 if ! buildah containers --format "{{.ContainerName}}" | grep -q nodebuilder-ddclient; then
     echo "Pulling NodeJS runtime..."
-    buildah from --name nodebuilder-ddclient -v "${PWD}:/usr/src:Z" docker.io/library/node:26.13.1-slim
+    buildah from --name nodebuilder-ddclient -v "${PWD}:/usr/src:Z" docker.io/library/node:26.14.0-slim
     buildah run nodebuilder-ddclient sh -c "npm install -g corepack@${corepack_version} && corepack enable"
 fi
 
