@@ -219,11 +219,17 @@ def migrate_single_host(environ, secrets):
 
 
 def read_cache():
-    """Return the ddclient cache parsed, or None if the container is down."""
+    """Return the ddclient cache parsed, or None if it cannot be read."""
+    # Read the volume, not the container: the page reloads right after a
+    # host change, while the container restarts. The file belongs to the
+    # container user, so podman unshare is needed to open it
     try:
-        result = subprocess.run(["podman", "exec", "ddclient-app", "cat", CACHE_PATH],
+        mountpoint = subprocess.run(["podman", "volume", "inspect", "cache", "--format", "{{.Mountpoint}}"],
+                                    capture_output=True, text=True, timeout=10, check=True).stdout.strip()
+        result = subprocess.run(["podman", "unshare", "cat", os.path.join(mountpoint, "ddclient.cache")],
                                 capture_output=True, text=True, timeout=10)
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
+        # No volume before the first start
         return None
     if result.returncode != 0:
         # No cache yet before the first update attempt
