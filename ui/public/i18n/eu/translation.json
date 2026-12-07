@@ -40,7 +40,6 @@
     "disabled": "Desaktibatuta",
     "configuring": "Konfiguratzen",
     "instance_configuration": "Konfiguratu ddclient",
-    "domain_already_used_in_traefik": "Domena Traefiken erabiltzen da jada",
     "host_pattern": "Izena baliozko domeinu oso bat izan behar du",
     "host_format": "Izena baliozko domeinu oso bat izan behar du",
     "ddclient_fqdn": "Domeinu dinamikoko izena (FQDN)",

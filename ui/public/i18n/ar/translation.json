@@ -40,7 +40,6 @@
     "disabled": "معطل",
     "configuring": "جاري التكوين",
     "instance_configuration": "تكوين ddclient",
-    "domain_already_used_in_traefik": "النطاق مستخدم بالفعل في Traefik",
     "host_pattern": "يجب أن يكون اسم مجال مؤهل بالكامل صحيحًا",
     "host_format": "يجب أن يكون اسم مجال مؤهل بالكامل صحيحًا",
     "ddclient_fqdn": "اسم المجال الديناميكي (FQDN)",
