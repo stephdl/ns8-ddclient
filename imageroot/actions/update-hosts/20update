@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+#
+# Send the current address of every host now, without waiting for the
+# daemon interval. All hosts go in one pass: with --host, ddclient rewrites
+# its cache with the given hosts only and forgets the others.
+#
+
+import json
+import subprocess
+import sys
+
+import agent
+import ddclient_protocols as dp
+
+# ddclient raises daemon=0 to 60 seconds and loops: a single pass needs a
+# copy of the configuration without the daemon line. The pass uses the same
+# user and cache as the daemon, which reads the cache again on its next cycle
+once = (
+    'umask 077; sed "/^daemon=/d" /config/ddclient.conf > /tmp/once.conf && '
+    f'ddclient --foreground --force --verbose --file /tmp/once.conf --cache {dp.CACHE_PATH}; '
+    'rc=$?; rm -f /tmp/once.conf; exit $rc'
+)
+try:
+    result = subprocess.run(["podman", "exec", "--user", "abc", "ddclient-app", "sh", "-c", once],
+                            capture_output=True, text=True, timeout=120)
+except subprocess.TimeoutExpired:
+    agent.assert_exp(False, "ddclient did not finish within 120 seconds")
+print(result.stdout + result.stderr, file=sys.stderr)
+# ddclient exits 1 when a host fails: the per host status tells which one
+agent.assert_exp(result.returncode in [0, 1], "cannot run ddclient in the ddclient-app container")
+
+cache = dp.read_cache()
+hosts = [{"id": entry["id"], "host": entry["host"], "status": dp.host_status(cache, entry["host"])} for entry in dp.read_hosts()]
+json.dump({"hosts": hosts}, fp=sys.stdout)
