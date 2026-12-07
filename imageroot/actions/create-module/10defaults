@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+import ddclient_protocols as dp
+
+# No default settings in the environment: clone-module copies only the
+# variables the new instance lacks, so a default would hide the source value.
+# The readers fall back to the defaults themselves
+dp.write_hosts([])
+dp.write_secrets({})

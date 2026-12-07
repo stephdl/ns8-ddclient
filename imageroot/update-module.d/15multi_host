@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+#
+# Before the host list, the module updated a single host stored in the
+# environment. Move it to hosts.json and key its secrets by host id. Runs
+# after 10porkbun_keys, which still reads the single host layout.
+#
+
+import os
+import sys
+
+import agent
+import ddclient_protocols as dp
+
+for key, default in {"DDCLIENT_DAEMON": "300", **dp.IP_DEFAULTS}.items():
+    if key not in os.environ:
+        agent.set_env(key, default)
+
+with dp.locked():
+    hosts = dp.migrate_if_needed(os.environ)
+for key in dp.LEGACY_ENV:
+    agent.unset_env(key)
+if hosts:
+    print(f"ddclient: {hosts[0]['host']} moved to the host list", file=sys.stderr)

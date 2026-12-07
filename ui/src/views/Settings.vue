@@ -34,206 +34,99 @@
     </cv-row>
     <cv-row>
       <cv-column>
-        <NsInlineNotification
-          kind="info"
-          :title="$t('settings.external_ip')"
-          :description="descriptionMessage"
-          :showCloseButton="false"
-        />
-      </cv-column>
-    </cv-row>
-    <cv-row v-if="entryErrorMessage">
-      <cv-column>
-        <NsInlineNotification
-          kind="warning"
-          :title="$t('settings.entry_not_written_title')"
-          :description="entryErrorMessage"
-          :showCloseButton="false"
-        />
-      </cv-column>
-    </cv-row>
-    <cv-row v-if="isProtocolUnsupported">
-      <cv-column>
-        <NsInlineNotification
-          kind="warning"
-          :title="$t('settings.unsupported_protocol_title')"
-          :description="
-            $t('settings.unsupported_protocol_description', {
-              protocol: configuredProtocol,
-            })
-          "
-          :showCloseButton="false"
-        />
-      </cv-column>
-    </cv-row>
-    <cv-row>
-      <cv-column>
         <cv-tile light>
           <cv-form @submit.prevent="configureModule">
-            <NsTextInput
-              :label="$t('settings.ddclient_fqdn')"
-              placeholder="ddclient.example.org"
-              v-model.trim="ddclient_host"
-              class="mg-bottom"
-              :invalid-message="$t(error.ddclient_host)"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              ref="ddclient_host"
-            >
-              <template #tooltip>{{
-                $t("settings.ddclient_fqdn_tooltip")
-              }}</template>
-            </NsTextInput>
             <cv-dropdown
-              class="maxwidth"
               :light="true"
-              v-model="ddclient_protocol"
+              :value="ddclient_daemon"
+              v-model="ddclient_daemon"
               :up="false"
               :inline="false"
-              :helper-text="$t('settings.ddclient_protocol_tooltip')"
+              :helper-text="$t('settings.ddclient_daemon_helper_text')"
               :hide-selected="false"
-              :invalid-message="$t(error.ddclient_protocol)"
-              :label="$t('settings.ddclient_protocol')"
-              :placeholder="$t('settings.ddclient_protocol_placeholder')"
-              ref="ddclient_protocol"
+              :invalid-message="$t(error.ddclient_daemon)"
+              :label="$t('settings.select_ddclient_daemon_renew')"
+              class="mg-bottom maxwidth"
               :disabled="loading.getConfiguration || loading.configureModule"
             >
-              <cv-dropdown-item
-                v-for="protocol in protocolNames"
-                :key="protocol"
-                :value="protocol"
-                >{{ protocol }}</cv-dropdown-item
-              >
+              <cv-dropdown-item selected value="300">{{
+                $t("settings.ddclient_daemon_300s")
+              }}</cv-dropdown-item>
+              <cv-dropdown-item value="600">{{
+                $t("settings.ddclient_daemon_600s")
+              }}</cv-dropdown-item>
+              <cv-dropdown-item value="900">{{
+                $t("settings.ddclient_daemon_900s")
+              }}</cv-dropdown-item>
+              <cv-dropdown-item value="1200">{{
+                $t("settings.ddclient_daemon_1200s")
+              }}</cv-dropdown-item>
+              <cv-dropdown-item value="1500">{{
+                $t("settings.ddclient_daemon_1500s")
+              }}</cv-dropdown-item>
+              <cv-dropdown-item value="1800">{{
+                $t("settings.ddclient_daemon_1800s")
+              }}</cv-dropdown-item>
+              <cv-dropdown-item value="3600">{{
+                $t("settings.ddclient_daemon_3600s")
+              }}</cv-dropdown-item>
             </cv-dropdown>
-            <NsTextInput
-              :label="$t('settings.provider_fqdn')"
-              :placeholder="defaultServer || 'providers.example.org'"
-              :helper-text="$t('settings.provider_fqdn_helper')"
-              v-model.trim="ddclient_server"
-              class="mg-bottom"
-              :invalid-message="$t(error.ddclient_server)"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              ref="ddclient_server"
-            >
-            </NsTextInput>
-            <NsTextInput
-              v-if="usesVar('login')"
-              :label="$t('settings.ddclient_login')"
-              placeholder="username"
-              v-model.trim="ddclient_login"
-              class="mg-bottom"
-              :invalid-message="$t(error.ddclient_login)"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              ref="ddclient_login"
-            >
-            </NsTextInput>
-            <NsTextInput
-              v-if="usesVar('password')"
-              :label="$t('settings.ddclient_password')"
-              :placeholder="secretPlaceholder('password')"
-              type="password"
-              v-model.trim="ddclient_password"
-              class="mg-bottom"
-              :invalid-message="$t(error.ddclient_password)"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              ref="ddclient_password"
-            >
-            </NsTextInput>
-            <NsTextInput
-              v-if="usesVar('apikey')"
-              :label="$t('settings.ddclient_apikey')"
-              :placeholder="secretPlaceholder('apikey')"
-              type="password"
-              v-model.trim="ddclient_apikey"
-              class="mg-bottom"
-              :invalid-message="$t(error.ddclient_apikey)"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              ref="ddclient_apikey"
-            >
-            </NsTextInput>
-            <NsTextInput
-              v-if="usesVar('secretapikey')"
-              :label="$t('settings.ddclient_secretapikey')"
-              :placeholder="secretPlaceholder('secretapikey')"
-              type="password"
-              v-model.trim="ddclient_secretapikey"
-              class="mg-bottom"
-              :invalid-message="$t(error.ddclient_secretapikey)"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              ref="ddclient_secretapikey"
-            >
-            </NsTextInput>
-            <NsTextInput
-              v-if="usesVar('root-domain')"
-              :label="$t('settings.ddclient_root_domain')"
-              placeholder="example.com"
-              :helper-text="$t('settings.ddclient_root_domain_helper')"
-              v-model.trim="ddclient_root_domain"
-              class="mg-bottom"
-              :invalid-message="$t(error.ddclient_root_domain)"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              ref="ddclient_root_domain"
-            >
-            </NsTextInput>
-            <!-- advanced options -->
-            <cv-accordion ref="accordion" class="maxwidth mg-bottom">
-              <cv-accordion-item :open="toggleAccordion[0]">
-                <template slot="title">{{ $t("settings.advanced") }}</template>
-                <template slot="content">
-                  <cv-dropdown
-                    :light="true"
-                    :value="ddclient_daemon"
-                    v-model="ddclient_daemon"
-                    :up="false"
-                    :inline="false"
-                    :helper-text="$t('settings.ddclient_daemon_helper_text')"
-                    :hide-selected="false"
-                    :invalid-message="$t(error.ddclient_daemon)"
-                    :label="$t('settings.select_ddclient_daemon_renew')"
-                    :disabled="
-                      loading.getConfiguration || loading.configureModule
-                    "
-                  >
-                    <cv-dropdown-item selected value="300">{{
-                      $t("settings.ddclient_daemon_300s")
-                    }}</cv-dropdown-item>
-                    <cv-dropdown-item value="600">{{
-                      $t("settings.ddclient_daemon_600s")
-                    }}</cv-dropdown-item>
-                    <cv-dropdown-item value="900">{{
-                      $t("settings.ddclient_daemon_900s")
-                    }}</cv-dropdown-item>
-                    <cv-dropdown-item value="1200">{{
-                      $t("settings.ddclient_daemon_1200s")
-                    }}</cv-dropdown-item>
-                    <cv-dropdown-item value="1500">{{
-                      $t("settings.ddclient_daemon_1500s")
-                    }}</cv-dropdown-item>
-                    <cv-dropdown-item value="1800">{{
-                      $t("settings.ddclient_daemon_1800s")
-                    }}</cv-dropdown-item>
-                    <cv-dropdown-item value="3600">{{
-                      $t("settings.ddclient_daemon_3600s")
-                    }}</cv-dropdown-item>
-                  </cv-dropdown>
-                  <cv-toggle
-                    :value="ddclient_ipv6"
-                    :label="$t('settings.enable_ipv6')"
-                    v-model="isIpv6Enabled"
-                    :disabled="
-                      loading.getConfiguration || loading.configureModule
-                    "
-                    class="mg-bottom"
-                  >
-                    <template slot="text-left">{{
-                      $t("settings.disabled")
-                    }}</template>
-                    <template slot="text-right">{{
-                      $t("settings.enabled")
-                    }}</template>
-                  </cv-toggle>
-                </template>
-              </cv-accordion-item>
-            </cv-accordion>
+            <cv-radio-group :vertical="true" class="mg-bottom">
+              <cv-radio-button
+                v-model="ddclient_ip_source"
+                name="ip_source"
+                value="web"
+                :label="$t('settings.ip_source_web')"
+                :disabled="loading.getConfiguration || loading.configureModule"
+              />
+              <cv-radio-button
+                v-model="ddclient_ip_source"
+                name="ip_source"
+                value="static"
+                :label="$t('settings.ip_source_static')"
+                :disabled="loading.getConfiguration || loading.configureModule"
+              />
+            </cv-radio-group>
+            <template v-if="ddclient_ip_source === 'web'">
+              <NsTextInput
+                :label="$t('settings.ddclient_webv4')"
+                placeholder="api.ipify.org"
+                v-model.trim="ddclient_webv4"
+                class="mg-bottom"
+                :invalid-message="$t(error.ddclient_webv4)"
+                :disabled="loading.getConfiguration || loading.configureModule"
+                ref="ddclient_webv4"
+              />
+              <NsTextInput
+                :label="$t('settings.ddclient_webv6')"
+                placeholder="api6.ipify.org"
+                v-model.trim="ddclient_webv6"
+                class="mg-bottom"
+                :invalid-message="$t(error.ddclient_webv6)"
+                :disabled="loading.getConfiguration || loading.configureModule"
+                ref="ddclient_webv6"
+              />
+            </template>
+            <template v-else>
+              <NsTextInput
+                :label="$t('settings.ddclient_staticv4')"
+                placeholder="203.0.113.10"
+                v-model.trim="ddclient_staticv4"
+                class="mg-bottom"
+                :invalid-message="$t(error.ddclient_staticv4)"
+                :disabled="loading.getConfiguration || loading.configureModule"
+                ref="ddclient_staticv4"
+              />
+              <NsTextInput
+                :label="$t('settings.ddclient_staticv6')"
+                placeholder="2001:db8::10"
+                v-model.trim="ddclient_staticv6"
+                class="mg-bottom"
+                :invalid-message="$t(error.ddclient_staticv6)"
+                :disabled="loading.getConfiguration || loading.configureModule"
+                ref="ddclient_staticv6"
+              />
+            </template>
             <cv-row v-if="error.configureModule">
               <cv-column>
                 <NsInlineNotification
@@ -260,7 +153,6 @@
 
 <script>
 import to from "await-to-js";
-import descriptor from "../../../imageroot/etc/protocols.json";
 import { mapState } from "vuex";
 import {
   QueryParamService,
@@ -288,24 +180,12 @@ export default {
         page: "settings",
       },
       urlCheckInterval: null,
-      ddclient_host: "",
-      ddclient_server: "",
-      ddclient_protocol: "",
-      ddclient_login: "",
-      ddclient_password: "",
-      ddclient_apikey: "",
-      ddclient_secretapikey: "",
-      ddclient_root_domain: "",
-      ddclient_stored_secrets: [],
-      ddclient_entry_error: null,
-      configuredProtocol: "",
-      protocols: descriptor.protocols,
-      ipv4_address: "",
-      ipv6_address: "",
       ddclient_daemon: "300",
-      isIpv6Enabled: false,
-      ddclient_ipv6: false,
-      toggleAccordion: [false],
+      ddclient_ip_source: "web",
+      ddclient_webv4: "",
+      ddclient_webv6: "",
+      ddclient_staticv4: "",
+      ddclient_staticv6: "",
       loading: {
         getConfiguration: false,
         configureModule: false,
@@ -313,66 +193,16 @@ export default {
       error: {
         getConfiguration: "",
         configureModule: "",
-        ddclient_host: "",
-        ddclient_server: "",
-        ddclient_protocol: "",
-        ddclient_login: "",
-        ddclient_password: "",
-        ddclient_apikey: "",
-        ddclient_secretapikey: "",
-        ddclient_root_domain: "",
         ddclient_daemon: "",
+        ddclient_webv4: "",
+        ddclient_webv6: "",
+        ddclient_staticv4: "",
+        ddclient_staticv6: "",
       },
     };
   },
   computed: {
     ...mapState(["instanceName", "core", "appName"]),
-    protocolNames() {
-      return Object.keys(this.protocols).sort();
-    },
-    protocolVars() {
-      const protocol = this.protocols[this.ddclient_protocol];
-      return protocol ? protocol.vars : [];
-    },
-    defaultServer() {
-      const protocol = this.protocols[this.ddclient_protocol];
-      return protocol ? protocol.server : "";
-    },
-    // Secrets are stored for one protocol: after a switch they are cleared
-    storedSecrets() {
-      return this.ddclient_protocol === this.configuredProtocol
-        ? this.ddclient_stored_secrets
-        : [];
-    },
-    entryErrorMessage() {
-      const e = this.ddclient_entry_error;
-      if (!e || e.error === "unsupported_protocol") {
-        return "";
-      }
-      return this.$t("settings.entry_" + e.error + "_description", {
-        field: e.field,
-      });
-    },
-    isProtocolUnsupported() {
-      return (
-        this.configuredProtocol !== "" &&
-        !this.protocols[this.configuredProtocol]
-      );
-    },
-    descriptionMessage() {
-      return this.ipv4_address && this.ipv6_address
-        ? this.$t("settings.external_ip_of_the_server_both", {
-            ipv4: this.ipv4_address,
-            ipv6: this.ipv6_address,
-          })
-        : this.ipv4_address
-        ? this.$t("settings.external_ip_of_the_server_ipv4", {
-            ipv4: this.ipv4_address,
-          })
-        : this.$t("settings.external_ip_of_the_server_ipv6", {
-            ipv6: this.ipv6_address,
-          });
-    },
   },
   created() {
     this.getConfiguration();
@@ -388,23 +218,6 @@ export default {
     next();
   },
   methods: {
-    fieldName(varName) {
-      return "ddclient_" + varName.replace(/-/g, "_");
-    },
-    usesVar(varName) {
-      return this.protocolVars.some((v) => v.name === varName);
-    },
-    focusProtocol() {
-      // cv-dropdown has no focus() method for focusElement to call
-      this.$nextTick(() => {
-        this.$refs.ddclient_protocol.$el.querySelector("button").focus();
-      });
-    },
-    secretPlaceholder(varName) {
-      return this.storedSecrets.includes(varName)
-        ? this.$t("settings.secret_placeholder_leave_empty_for_unchanged")
-        : "";
-    },
     async getConfiguration() {
       this.loading.getConfiguration = true;
       this.error.getConfiguration = "";
@@ -449,59 +262,24 @@ export default {
     },
     getConfigurationCompleted(taskContext, taskResult) {
       const config = taskResult.output;
-      this.ddclient_host = config.ddclient_host;
-      this.ddclient_server = config.ddclient_server;
-      this.ddclient_protocol = config.ddclient_protocol;
-      this.ddclient_login = config.ddclient_login;
-      this.ddclient_password = config.ddclient_password;
-      this.ddclient_apikey = config.ddclient_apikey;
-      this.ddclient_secretapikey = config.ddclient_secretapikey;
-      this.ddclient_root_domain = config.ddclient_root_domain;
-      this.ddclient_stored_secrets = config.ddclient_stored_secrets;
-      this.ddclient_entry_error = config.ddclient_entry_error;
-      this.configuredProtocol = config.ddclient_protocol;
-      this.ipv4_address = config.ipv4_address;
-      this.ipv6_address = config.ipv6_address;
       this.ddclient_daemon = config.ddclient_daemon;
-      this.isIpv6Enabled = config.ddclient_ipv6;
+      this.ddclient_ip_source = config.ddclient_ip_source;
+      this.ddclient_webv4 = config.ddclient_webv4;
+      this.ddclient_webv6 = config.ddclient_webv6;
+      this.ddclient_staticv4 = config.ddclient_staticv4;
+      this.ddclient_staticv6 = config.ddclient_staticv6;
 
       this.loading.getConfiguration = false;
-      this.focusElement("ddclient_host");
     },
     validateConfigureModule() {
       this.clearErrors(this);
 
-      let isValidationOk = true;
-      if (!this.ddclient_host) {
-        this.error.ddclient_host = "common.required";
-
-        if (isValidationOk) {
-          this.focusElement("ddclient_host");
-        }
-        isValidationOk = false;
+      if (this.ddclient_ip_source === "static" && !this.ddclient_staticv4) {
+        this.error.ddclient_staticv4 = "common.required";
+        this.focusElement("ddclient_staticv4");
+        return false;
       }
-      // cv-dropdown keeps a value it has no item for, and would send it back
-      if (!this.protocols[this.ddclient_protocol]) {
-        this.error.ddclient_protocol = "settings.ddclient_protocol_required";
-
-        if (isValidationOk) {
-          this.focusProtocol();
-        }
-        isValidationOk = false;
-      }
-      for (const v of this.protocolVars) {
-        const field = this.fieldName(v.name);
-        const isStored = v.secret && this.storedSecrets.includes(v.name);
-        if (v.required && !this[field] && !isStored) {
-          this.error[field] = "common.required";
-
-          if (isValidationOk) {
-            this.focusElement(field);
-          }
-          isValidationOk = false;
-        }
-      }
-      return isValidationOk;
+      return true;
     },
     configureModuleValidationFailed(validationErrors) {
       this.loading.configureModule = false;
@@ -509,22 +287,16 @@ export default {
 
       for (const validationError of validationErrors) {
         const param = validationError.parameter;
-        // set i18n error message
-        this.error[param] = "settings." + validationError.error;
+        const key = "settings." + validationError.error;
+        this.error[param] = this.$te(key) ? key : "common.required";
 
-        if (!focusAlreadySet) {
-          if (param === "ddclient_protocol") {
-            this.focusProtocol();
-          } else {
-            this.focusElement(param);
-          }
+        if (!focusAlreadySet && this.$refs[param]) {
+          this.focusElement(param);
           focusAlreadySet = true;
         }
       }
     },
     async configureModule() {
-      this.error.test_imap = false;
-      this.error.test_smtp = false;
       const isValidationOk = this.validateConfigureModule();
       if (!isValidationOk) {
         return;
@@ -555,16 +327,12 @@ export default {
         this.createModuleTaskForApp(this.instanceName, {
           action: taskAction,
           data: {
-            ddclient_host: this.ddclient_host,
-            ddclient_server: this.ddclient_server,
-            ddclient_protocol: this.ddclient_protocol,
-            ddclient_login: this.ddclient_login,
-            ddclient_password: this.ddclient_password,
-            ddclient_apikey: this.ddclient_apikey,
-            ddclient_secretapikey: this.ddclient_secretapikey,
-            ddclient_root_domain: this.ddclient_root_domain,
             ddclient_daemon: this.ddclient_daemon,
-            ddclient_ipv6: this.isIpv6Enabled,
+            ddclient_ip_source: this.ddclient_ip_source,
+            ddclient_webv4: this.ddclient_webv4,
+            ddclient_webv6: this.ddclient_webv6,
+            ddclient_staticv4: this.ddclient_staticv4,
+            ddclient_staticv6: this.ddclient_staticv6,
           },
           extra: {
             title: this.$t("settings.instance_configuration", {

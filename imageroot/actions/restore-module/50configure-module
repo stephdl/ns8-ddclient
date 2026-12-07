@@ -5,26 +5,23 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
-import sys
 import json
+import os
+import sys
+
 import agent
 import ddclient_protocols as dp
-import os
 
-request = json.load(sys.stdin)
-renv = request['environment']
-secrets = dp.read_secrets()
+# Read the backup, not os.environ: 06copyenv changed the environment file
+# during this action
+renv = {"DDCLIENT_DAEMON": "300", **dp.IP_DEFAULTS, **json.load(sys.stdin)['environment']}
 
 configure_retval = agent.tasks.run(agent_id=os.environ['AGENT_ID'], action='configure-module', data={
-    "ddclient_host": renv["DDCLIENT_HOST"],
-    "ddclient_login": renv.get("DDCLIENT_LOGIN", ""),
-    "ddclient_password": secrets["DDCLIENT_PASSWORD"],
-    "ddclient_apikey": secrets["DDCLIENT_APIKEY"],
-    "ddclient_secretapikey": secrets["DDCLIENT_SECRETAPIKEY"],
-    "ddclient_protocol": renv["DDCLIENT_PROTOCOL"],
-    "ddclient_server": renv["DDCLIENT_SERVER"],
-    "ddclient_root_domain": renv.get("DDCLIENT_ROOT_DOMAIN", ""),
     "ddclient_daemon": renv["DDCLIENT_DAEMON"],
-    "ddclient_ipv6": renv["DDCLIENT_IPV6"] == "webv6",
+    "ddclient_ip_source": renv["DDCLIENT_IP_SOURCE"],
+    "ddclient_webv4": renv["DDCLIENT_WEBV4"],
+    "ddclient_webv6": renv["DDCLIENT_WEBV6"],
+    "ddclient_staticv4": renv["DDCLIENT_STATICV4"],
+    "ddclient_staticv6": renv["DDCLIENT_STATICV6"],
 })
 agent.assert_exp(configure_retval['exit_code'] == 0, "The configure-module subtask failed!")

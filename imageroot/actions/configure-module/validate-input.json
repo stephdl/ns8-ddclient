@@ -2,103 +2,74 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "title": "Configure ddclient",
     "$id": "http://nethserver.org/json-schema/task/input/ddclient/configure-module",
-    "description": "Configure ddclient",
+    "description": "Configure the settings shared by all ddclient hosts",
     "examples": [
         {
-            "ddclient_host": "ddclient.domain.org",
-            "ddclient_server": "ddclient.domain.org",
-            "ddclient_login": "admin",
-            "ddclient_password": "admin",
-            "ddclient_protocol": "dyndns2",
             "ddclient_daemon": "300",
-            "ddclient_ipv6": false
+            "ddclient_ip_source": "web",
+            "ddclient_webv4": "api.ipify.org",
+            "ddclient_webv6": "api6.ipify.org"
         },
         {
-            "ddclient_host": "home.example.com",
-            "ddclient_server": "",
-            "ddclient_apikey": "pk1_0123456789abcdef",
-            "ddclient_secretapikey": "sk1_0123456789abcdef",
-            "ddclient_root_domain": "example.com",
-            "ddclient_protocol": "porkbun",
             "ddclient_daemon": "300",
-            "ddclient_ipv6": false
+            "ddclient_ip_source": "static",
+            "ddclient_staticv4": "203.0.113.10",
+            "ddclient_staticv6": ""
         }
     ],
     "type": "object",
     "required": [
-        "ddclient_host",
-        "ddclient_server",
-        "ddclient_protocol",
-        "ddclient_daemon",
-        "ddclient_ipv6"
+        "ddclient_daemon"
     ],
     "properties": {
-        "ddclient_host": {
-            "type": "string",
-            "description": "Host name for the application, like 'ddclient.domain.org'",
-            "format": "hostname",
-            "pattern": "\\."
-        },
-        "ddclient_server": {
-            "description": "Host name of the provider API server, like 'members.dyndns.org'. An empty string selects the protocol default",
-            "oneOf": [
-                {
-                    "type": "string",
-                    "pattern": "^$"
-                },
-                {
-                    "type": "string",
-                    "format": "hostname",
-                    "pattern": "\\."
-                }
-            ]
-        },
-        "ddclient_login": {
-            "type": "string",
-            "description": "Login for the api server, for protocols that use it. ddclient cannot read a '#' in it",
-            "pattern": "^[^#\\n\\r]*$"
-        },
-        "ddclient_password": {
-            "type": "string",
-            "description": "Password for the api server, for protocols that use it. An empty string keeps the stored one",
-            "pattern": "^[^\\n\\r]*$"
-        },
-        "ddclient_apikey": {
-            "type": "string",
-            "description": "API key, for the porkbun protocol. An empty string keeps the stored one",
-            "pattern": "^[^\\n\\r]*$"
-        },
-        "ddclient_secretapikey": {
-            "type": "string",
-            "description": "Secret API key, for the porkbun protocol. An empty string keeps the stored one",
-            "pattern": "^[^\\n\\r]*$"
-        },
-        "ddclient_root_domain": {
-            "description": "Root domain of ddclient_host, for the porkbun protocol, like 'example.com'. An empty string splits the host name at the first dot",
-            "oneOf": [
-                {
-                    "type": "string",
-                    "pattern": "^$"
-                },
-                {
-                    "type": "string",
-                    "format": "hostname",
-                    "pattern": "\\."
-                }
-            ]
-        },
-        "ddclient_protocol": {
-            "type": "string",
-            "description": "Protocol for the api server"
-        },
         "ddclient_daemon": {
             "type": "string",
             "description": "Update interval in seconds the daemon waits between two checks, like '300'",
             "pattern": "^[0-9]+$"
         },
-        "ddclient_ipv6": {
-            "type": "boolean",
-            "description": "Whether the IPv6 address is published alongside the IPv4 one"
+        "ddclient_ip_source": {
+            "type": "string",
+            "description": "How ddclient finds the public address: 'web' asks a web service, 'static' uses the given addresses",
+            "enum": [
+                "web",
+                "static"
+            ]
+        },
+        "ddclient_webv4": {
+            "type": "string",
+            "description": "Web service that answers with the public IPv4 address. An empty string selects api.ipify.org",
+            "pattern": "^[A-Za-z0-9._:/@+-]*$"
+        },
+        "ddclient_webv6": {
+            "type": "string",
+            "description": "Web service that answers with the public IPv6 address. An empty string selects api6.ipify.org",
+            "pattern": "^[A-Za-z0-9._:/@+-]*$"
+        },
+        "ddclient_staticv4": {
+            "description": "Public IPv4 address, required with the static source",
+            "oneOf": [
+                {
+                    "type": "string",
+                    "pattern": "^$"
+                },
+                {
+                    "type": "string",
+                    "format": "ipv4"
+                }
+            ]
+        },
+        "ddclient_staticv6": {
+            "description": "Public IPv6 address, for the static source",
+            "oneOf": [
+                {
+                    "type": "string",
+                    "pattern": "^$"
+                },
+                {
+                    "type": "string",
+                    "format": "ipv6"
+                }
+            ]
         }
     }
 }

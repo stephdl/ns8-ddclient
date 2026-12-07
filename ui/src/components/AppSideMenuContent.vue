@@ -22,6 +22,13 @@
         <span>{{ $t("status.title") }}</span>
       </cv-side-nav-link>
       <cv-side-nav-link
+        @click="goToAppPage(instanceName, 'hosts')"
+        :class="{ 'current-page': isLinkActive('hosts') }"
+      >
+        <template v-slot:nav-icon><List20 /></template>
+        <span>{{ $t("hosts.title") }}</span>
+      </cv-side-nav-link>
+      <cv-side-nav-link
         @click="goToAppPage(instanceName, 'settings')"
         :class="{ 'current-page': isLinkActive('settings') }"
       >
@@ -40,6 +47,7 @@
 </template>
 
 <script>
+import List20 from "@carbon/icons-vue/es/list/20";
 import Settings20 from "@carbon/icons-vue/es/settings/20";
 import Information20 from "@carbon/icons-vue/es/information/20";
 import Activity20 from "@carbon/icons-vue/es/activity/20";
@@ -49,6 +57,7 @@ import { QueryParamService, UtilService } from "@nethserver/ns8-ui-lib";
 export default {
   name: "AppSideMenuContent",
   components: {
+    List20,
     Settings20,
     Information20,
     Activity20,

@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+#
+# A backup taken before the host list has no hosts.json: build it from the
+# single host stored in the backed up environment. Runs after 10restore,
+# which brings back password.env.
+#
+
+import json
+import sys
+
+import ddclient_protocols as dp
+
+request = json.load(sys.stdin)
+with dp.locked():
+    dp.migrate_if_needed(request['environment'])

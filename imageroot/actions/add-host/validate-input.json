@@ -1,0 +1,93 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Add a dynamic DNS host",
+    "$id": "http://nethserver.org/json-schema/task/input/ddclient/add-host",
+    "description": "Add a dynamic DNS host",
+    "examples": [
+        {
+            "host": "home.example.com",
+            "protocol": "dyndns2",
+            "server": "",
+            "login": "user",
+            "password": "secret",
+            "ipv6": false
+        },
+        {
+            "host": "home.example.com",
+            "protocol": "porkbun",
+            "apikey": "pk1_0123",
+            "secretapikey": "sk1_0123",
+            "root_domain": "example.com",
+            "ipv6": false
+        }
+    ],
+    "type": "object",
+    "required": [
+        "host",
+        "protocol"
+    ],
+    "properties": {
+        "host": {
+            "type": "string",
+            "description": "Fully qualified host name to update, like 'home.example.com'",
+            "format": "hostname",
+            "pattern": "\\."
+        },
+        "protocol": {
+            "type": "string",
+            "description": "Protocol of the provider, one of etc/protocols.json"
+        },
+        "server": {
+            "description": "Host name of the provider API server. An empty string selects the protocol default",
+            "oneOf": [
+                {
+                    "type": "string",
+                    "pattern": "^$"
+                },
+                {
+                    "type": "string",
+                    "format": "hostname",
+                    "pattern": "\\."
+                }
+            ]
+        },
+        "login": {
+            "type": "string",
+            "description": "Login, for protocols that use it. ddclient cannot read a '#' in it",
+            "pattern": "^[^#\\n\\r]*$"
+        },
+        "password": {
+            "type": "string",
+            "description": "Password or token, for protocols that use it. An empty string keeps the stored one",
+            "pattern": "^[^\\n\\r]*$"
+        },
+        "apikey": {
+            "type": "string",
+            "description": "API key, for the porkbun protocol. An empty string keeps the stored one",
+            "pattern": "^[^\\n\\r]*$"
+        },
+        "secretapikey": {
+            "type": "string",
+            "description": "Secret API key, for the porkbun protocol. An empty string keeps the stored one",
+            "pattern": "^[^\\n\\r]*$"
+        },
+        "root_domain": {
+            "description": "Root domain of host, for the porkbun protocol. An empty string splits the host name at the first dot",
+            "oneOf": [
+                {
+                    "type": "string",
+                    "pattern": "^$"
+                },
+                {
+                    "type": "string",
+                    "format": "hostname",
+                    "pattern": "\\."
+                }
+            ]
+        },
+        "ipv6": {
+            "type": "boolean",
+            "description": "Whether the IPv6 address is published alongside the IPv4 one"
+        }
+    }
+}

@@ -1,19 +1,29 @@
 {
   "name": "ddclient",
+  "upstream_name": "ddclient version set automatically",
   "description": {
-    "en": "My ddclient module"
+    "en": "Keep dynamic DNS names up to date with the public address of the server, for many providers.",
+    "fr": "Garde les noms DNS dynamiques à jour avec l'adresse publique du serveur, pour de nombreux fournisseurs.",
+    "it": "Mantiene aggiornati i nomi DNS dinamici con l'indirizzo pubblico del server, per molti provider.",
+    "de": "Hält dynamische DNS-Namen mit der öffentlichen Adresse des Servers aktuell, für viele Anbieter.",
+    "es": "Mantiene los nombres DNS dinámicos al día con la dirección pública del servidor, para muchos proveedores.",
+    "pt": "Mantém os nomes DNS dinâmicos atualizados com o endereço público do servidor, para muitos fornecedores.",
+    "pt_BR": "Mantém os nomes DNS dinâmicos atualizados com o endereço público do servidor, para muitos provedores.",
+    "eu": "DNS izen dinamikoak zerbitzariaren helbide publikoarekin eguneratuta mantentzen ditu, hornitzaile askorentzat."
   },
-  "categories": [],
+  "categories": [
+    "system_administration"
+  ],
   "authors": [
     {
-      "name": "Name Surname",
-      "email": "author@yourmail.org"
+      "name": "Stephane de Labrusse",
+      "email": "stephdl@de-labrusse.fr"
     }
   ],
   "docs": {
-    "documentation_url": "https://docs.ddclient.com/",
-    "bug_url": "https://github.com/NethServer/dev",
-    "code_url": "https://github.com/author/ns8-ddclient"
+    "documentation_url": "https://github.com/stephdl/ns8-ddclient#readme",
+    "bug_url": "https://github.com/stephdl/dev/issues",
+    "code_url": "https://github.com/stephdl/ns8-ddclient"
   },
-  "source": "ghcr.io/nethserver/ddclient"
+  "source": "ghcr.io/stephdl/ddclient"
 }

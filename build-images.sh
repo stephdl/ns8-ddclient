@@ -17,6 +17,23 @@ reponame="ddclient"
 # Node.js 25+ no longer ships Corepack, install it from npm
 # renovate: datasource=npm packageName=corepack
 corepack_version=0.36.0
+ddclient_image="docker.io/linuxserver/ddclient:v4.0.0-ls239"
+
+# Show the ddclient version in the About page: the module version does not
+# tell it. The tag looks like v4.0.0-ls238, keep 4.0.0
+metadata_file="ui/public/metadata.json"
+metadata_backup=$(mktemp)
+cleanup() {
+    cp "${metadata_backup}" "${metadata_file}"
+    rm -f "${metadata_backup}"
+}
+cp "${metadata_file}" "${metadata_backup}"
+trap cleanup EXIT
+ddclient_version="${ddclient_image##*:v}"
+ddclient_version="${ddclient_version%%-ls*}"
+jq --arg v "${ddclient_version}" \
+   '.upstream_name |= gsub("version set automatically"; $v)' \
+   "${metadata_file}" > "${metadata_file}.tmp" && mv "${metadata_file}.tmp" "${metadata_file}"
 
 # Create a new empty container image
 container=$(buildah from scratch)
@@ -43,7 +60,7 @@ buildah config --entrypoint=/ \
     --label="org.nethserver.authorizations=traefik@node:routeadm" \
     --label="org.nethserver.tcp-ports-demand=0" \
     --label="org.nethserver.rootfull=0" \
-    --label="org.nethserver.images=docker.io/linuxserver/ddclient:v4.0.0-ls239" \
+    --label="org.nethserver.images=${ddclient_image}" \
     --label="org.nethserver.min-core=3.20.1" \
     "${container}"
 # Commit the image
