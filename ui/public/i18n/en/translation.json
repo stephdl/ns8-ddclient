@@ -72,7 +72,6 @@
     "entry_unsupported_protocol": "Choose a protocol supported by ddclient 4",
     "entry_root_domain": "The dynamic domain name must end with the root domain",
     "entry_root_domain_description": "The dynamic domain name does not end with the root domain. Change one of them and save.",
-    "global_settings": "Global settings",
     "ip_source_web": "Detect the public IP with a web service",
     "ip_source_static": "Use a static IP address",
     "ddclient_webv4": "Web service URL for IPv4",
@@ -116,7 +115,7 @@
     "cannot_retrieve_configuration": "Cannot retrieve configuration"
   },
   "hosts": {
-    "title": "Dynamic domain names",
+    "title": "Hosts",
     "add_host": "Add host",
     "edit_host": "Edit host",
     "delete_host": "Delete host",

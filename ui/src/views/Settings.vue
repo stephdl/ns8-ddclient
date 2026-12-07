@@ -32,132 +32,6 @@
         />
       </cv-column>
     </cv-row>
-    <cv-row v-if="error.updateHosts">
-      <cv-column>
-        <NsInlineNotification
-          kind="error"
-          :title="$t('action.update-hosts')"
-          :description="error.updateHosts"
-          :showCloseButton="false"
-        />
-      </cv-column>
-    </cv-row>
-    <cv-row>
-      <cv-column class="page-subtitle">
-        <h4>{{ $t("hosts.title") }}</h4>
-      </cv-column>
-    </cv-row>
-    <cv-row>
-      <cv-column>
-        <cv-tile light>
-          <div v-if="hosts.length" class="toolbar mg-bottom">
-            <NsButton
-              kind="primary"
-              :icon="Add20"
-              :disabled="loading.getConfiguration"
-              @click="showAddHost"
-              >{{ $t("hosts.add_host") }}</NsButton
-            >
-            <NsButton
-              kind="secondary"
-              :icon="Restart20"
-              :loading="loading.updateHosts"
-              :disabled="loading.getConfiguration || loading.updateHosts"
-              @click="updateHosts"
-              >{{ $t("hosts.update_now") }}</NsButton
-            >
-          </div>
-          <NsDataTable
-            :allRows="tableRows"
-            :columns="i18nTableColumns"
-            :rawColumns="tableColumns"
-            :sortable="true"
-            :pageSizes="[]"
-            :overflow-menu="true"
-            :isLoading="loading.getConfiguration"
-            :skeletonRows="3"
-            @updatePage="tablePage = $event"
-          >
-            <template slot="empty-state">
-              <NsEmptyState :title="$t('hosts.no_hosts')">
-                <template #description>
-                  <div class="mg-bottom">
-                    {{ $t("hosts.no_hosts_description") }}
-                  </div>
-                  <NsButton kind="primary" :icon="Add20" @click="showAddHost">{{
-                    $t("hosts.add_host")
-                  }}</NsButton>
-                </template>
-              </NsEmptyState>
-            </template>
-            <template slot="data">
-              <cv-data-table-row
-                v-for="(row, rowIndex) in tablePage"
-                :key="`${rowIndex}`"
-                :value="`${rowIndex}`"
-              >
-                <cv-data-table-cell class="break-word">{{
-                  row.host
-                }}</cv-data-table-cell>
-                <cv-data-table-cell>{{ row.protocol }}</cv-data-table-cell>
-                <cv-data-table-cell>{{
-                  row.ipv6 ? $t("hosts.yes") : $t("hosts.no")
-                }}</cv-data-table-cell>
-                <cv-data-table-cell>{{
-                  row.published_ip || "-"
-                }}</cv-data-table-cell>
-                <cv-data-table-cell>{{
-                  lastUpdate(row.mtime)
-                }}</cv-data-table-cell>
-                <cv-data-table-cell>
-                  <cv-interactive-tooltip
-                    v-if="row.entry_error"
-                    direction="bottom"
-                  >
-                    <template slot="trigger">
-                      <NsTag
-                        kind="warm-gray"
-                        :label="$t('hosts.not_updated')"
-                      />
-                    </template>
-                    <template slot="content">{{
-                      entryErrorMessage(row)
-                    }}</template>
-                  </cv-interactive-tooltip>
-                  <NsTag
-                    v-else
-                    :kind="statusKind(row.state)"
-                    :label="statusLabel(row.state)"
-                  />
-                </cv-data-table-cell>
-                <cv-data-table-cell class="table-overflow-menu-cell">
-                  <cv-overflow-menu flip-menu class="table-overflow-menu">
-                    <cv-overflow-menu-item @click="showEditHost(row)">
-                      <NsMenuItem
-                        :icon="Edit20"
-                        :label="$t('hosts.edit_host')"
-                      />
-                    </cv-overflow-menu-item>
-                    <NsMenuDivider />
-                    <cv-overflow-menu-item danger @click="showDeleteHost(row)">
-                      <NsMenuItem
-                        :icon="TrashCan20"
-                        :label="$t('hosts.delete_host')"
-                      />
-                    </cv-overflow-menu-item>
-                  </cv-overflow-menu>
-                </cv-data-table-cell>
-              </cv-data-table-row>
-            </template>
-          </NsDataTable>
-        </cv-tile>
-      </cv-column>
-    </cv-row>
-    <cv-row>
-      <cv-column class="page-subtitle">
-        <h4>{{ $t("settings.global_settings") }}</h4>
-      </cv-column>
-    </cv-row>
     <cv-row>
       <cv-column>
         <cv-tile light>
@@ -296,32 +170,6 @@
         </cv-tile>
       </cv-column>
     </cv-row>
-    <HostModal
-      :isShown="isHostModalShown"
-      :host="currentHost"
-      @hide="isHostModalShown = false"
-      @saved="onHostSaved"
-    />
-    <NsDangerDeleteModal
-      :isShown="isDeleteModalShown"
-      :name="currentHost ? currentHost.host : ''"
-      :title="$t('hosts.delete_host')"
-      :warning="core.$t('common.please_read_carefully')"
-      :description="$t('hosts.delete_description')"
-      :typeToConfirm="
-        $t('hosts.type_host_to_confirm', {
-          name: currentHost ? currentHost.host : '',
-        })
-      "
-      :cancelLabel="core.$t('common.cancel')"
-      :deleteLabel="core.$t('common.understood_delete')"
-      :isErrorShown="!!error.removeHostModal"
-      :errorTitle="$t('action.remove-host')"
-      :errorDescription="error.removeHostModal"
-      :loading="loading.removeHost"
-      @hide="isDeleteModalShown = false"
-      @confirmDelete="removeHost"
-    />
   </cv-grid>
 </template>
 
@@ -333,19 +181,15 @@ import {
   UtilService,
   TaskService,
   IconService,
-  DateTimeService,
   PageTitleService,
 } from "@nethserver/ns8-ui-lib";
-import HostModal from "@/components/HostModal.vue";
 
 export default {
   name: "Settings",
-  components: { HostModal },
   mixins: [
     TaskService,
     IconService,
     UtilService,
-    DateTimeService,
     QueryParamService,
     PageTitleService,
   ],
@@ -358,19 +202,6 @@ export default {
         page: "settings",
       },
       urlCheckInterval: null,
-      hosts: [],
-      tablePage: [],
-      tableColumns: [
-        "host",
-        "protocol",
-        "ipv6",
-        "published_ip",
-        "mtime",
-        "state",
-      ],
-      currentHost: null,
-      isHostModalShown: false,
-      isDeleteModalShown: false,
       ddclient_daemon: "300",
       ddclient_ip_source: "web",
       ddclient_webv4: "",
@@ -381,14 +212,10 @@ export default {
       loading: {
         getConfiguration: false,
         configureModule: false,
-        updateHosts: false,
-        removeHost: false,
       },
       error: {
         getConfiguration: "",
         configureModule: "",
-        updateHosts: "",
-        removeHostModal: "",
         ddclient_daemon: "",
         ddclient_webv4: "",
         ddclient_webv6: "",
@@ -429,54 +256,6 @@ export default {
     next();
   },
   methods: {
-    lastUpdate(mtime) {
-      return mtime
-        ? this.formatDateDistance(mtime * 1000, new Date(), {
-            addSuffix: true,
-          })
-        : this.$t("hosts.never");
-    },
-    statusKind(state) {
-      if (state === "good" || state === "nochg") {
-        return "green";
-      }
-      return state === "" || state === "unknown" ? "gray" : "red";
-    },
-    statusLabel(state) {
-      if (state === "") {
-        return this.$t("hosts.status_not_checked");
-      }
-      return this.$te("hosts.status_" + state)
-        ? this.$t("hosts.status_" + state)
-        : state;
-    },
-    entryErrorMessage(host) {
-      const e = host.entry_error;
-      return e.error === "unsupported_protocol"
-        ? this.$t("settings.unsupported_protocol_description", {
-            protocol: host.protocol,
-          })
-        : this.$t("settings.entry_" + e.error + "_description", {
-            field: e.field,
-          });
-    },
-    showAddHost() {
-      this.currentHost = null;
-      this.isHostModalShown = true;
-    },
-    showEditHost(row) {
-      this.currentHost = this.hosts.find((h) => h.id === row.id);
-      this.isHostModalShown = true;
-    },
-    showDeleteHost(row) {
-      this.currentHost = this.hosts.find((h) => h.id === row.id);
-      this.error.removeHostModal = "";
-      this.isDeleteModalShown = true;
-    },
-    onHostSaved() {
-      this.isHostModalShown = false;
-      this.getConfiguration();
-    },
     async getConfiguration() {
       this.loading.getConfiguration = true;
       this.error.getConfiguration = "";
@@ -521,7 +300,6 @@ export default {
     },
     getConfigurationCompleted(taskContext, taskResult) {
       const config = taskResult.output;
-      this.hosts = config.hosts;
       this.ddclient_daemon = config.ddclient_daemon;
       this.ddclient_ip_source = config.ddclient_ip_source;
       this.ddclient_webv4 = config.ddclient_webv4;
@@ -626,91 +404,6 @@ export default {
       // reload configuration
       this.getConfiguration();
     },
-    async updateHosts() {
-      this.loading.updateHosts = true;
-      this.error.updateHosts = "";
-      const taskAction = "update-hosts";
-      const eventId = this.getUuid();
-
-      this.core.$root.$once(
-        `${taskAction}-aborted-${eventId}`,
-        this.updateHostsAborted
-      );
-      this.core.$root.$once(
-        `${taskAction}-completed-${eventId}`,
-        this.updateHostsCompleted
-      );
-      const res = await to(
-        this.createModuleTaskForApp(this.instanceName, {
-          action: taskAction,
-          data: {},
-          extra: {
-            title: this.$t("action." + taskAction),
-            isProgressNotified: false,
-            eventId,
-          },
-        })
-      );
-      const err = res[0];
-
-      if (err) {
-        console.error(`error creating task ${taskAction}`, err);
-        this.error.updateHosts = this.getErrorMessage(err);
-        this.loading.updateHosts = false;
-      }
-    },
-    updateHostsAborted(taskResult, taskContext) {
-      console.error(`${taskContext.action} aborted`, taskResult);
-      this.error.updateHosts = this.$t("error.generic_error");
-      this.loading.updateHosts = false;
-    },
-    updateHostsCompleted() {
-      this.loading.updateHosts = false;
-      this.getConfiguration();
-    },
-    async removeHost() {
-      this.loading.removeHost = true;
-      this.error.removeHostModal = "";
-      const taskAction = "remove-host";
-      const eventId = this.getUuid();
-
-      this.core.$root.$once(
-        `${taskAction}-aborted-${eventId}`,
-        this.removeHostAborted
-      );
-      this.core.$root.$once(
-        `${taskAction}-completed-${eventId}`,
-        this.removeHostCompleted
-      );
-      const res = await to(
-        this.createModuleTaskForApp(this.instanceName, {
-          action: taskAction,
-          data: { id: this.currentHost.id },
-          extra: {
-            title: this.$t("action." + taskAction),
-            description: this.$t("settings.configuring"),
-            eventId,
-          },
-        })
-      );
-      const err = res[0];
-
-      if (err) {
-        console.error(`error creating task ${taskAction}`, err);
-        this.error.removeHostModal = this.getErrorMessage(err);
-        this.loading.removeHost = false;
-      }
-    },
-    removeHostAborted(taskResult, taskContext) {
-      console.error(`${taskContext.action} aborted`, taskResult);
-      this.error.removeHostModal = this.$t("error.generic_error");
-      this.loading.removeHost = false;
-    },
-    removeHostCompleted() {
-      this.loading.removeHost = false;
-      this.isDeleteModalShown = false;
-      this.getConfiguration();
-    },
   },
 };
 </script>
@@ -723,15 +416,5 @@ export default {
 
 .maxwidth {
   max-width: 38rem;
-}
-
-.toolbar {
-  display: flex;
-  gap: $spacing-03;
-}
-
-.break-word {
-  word-wrap: break-word;
-  max-width: 30vw;
 }
 </style>

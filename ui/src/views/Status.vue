@@ -59,7 +59,7 @@
               kind="ghost"
               :disabled="loading.getConfiguration"
               :icon="ArrowRight20"
-              @click="goToAppPage(instanceName, 'settings')"
+              @click="goToAppPage(instanceName, 'hosts')"
             >
               {{ $t("status.configure") }}
             </NsButton>

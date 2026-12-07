@@ -29,6 +29,7 @@
           }}</template>
         </NsTextInput>
         <NsComboBox
+          :key="protocolComboKey"
           v-model="form.protocol"
           :title="$t('settings.ddclient_protocol')"
           :label="$t('settings.ddclient_protocol_placeholder')"
@@ -160,6 +161,7 @@ export default {
     return {
       protocols: descriptor.protocols,
       form: emptyForm(),
+      protocolComboKey: 0,
       loading: { save: false },
       error: {
         save: "",
@@ -215,6 +217,8 @@ export default {
               ipv6: this.host.ipv6,
             }
           : emptyForm();
+        // The combo box keeps its own display value: recreate it to match the form
+        this.protocolComboKey++;
         setTimeout(() => this.focusElement("host"), 300);
       }
     },
