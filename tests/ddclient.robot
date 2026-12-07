@@ -80,12 +80,13 @@ Render in a scratch directory
 
 Replay update hooks
     [Documentation]    Run update hooks on a single host state in a scratch
-    ...                state directory, then render it. Return the environment,
+    ...                state directory, then render it. runagent exports the
+    ...                module environment: drop it, as on a 1.2.x instance. Return the environment,
     ...                hosts.json, password.env and ddclient.conf.
     [Arguments]    ${environment}    ${secrets}    @{hooks}
     ${steps} =    Evaluate    " && ".join("set -a && . ./environment && set +a && $AGENT_INSTALL_DIR/update-module.d/" + h for h in $hooks)
     ${output}  ${rc} =    Execute Command
-    ...    runagent -m ${module_id} bash -c 'export AGENT_STATE_DIR=$(mktemp -d) && cd $AGENT_STATE_DIR && printf "${secrets}" > password.env && printf "${environment}" > environment && ${steps} && set -a && . ./environment && set +a && write-ddclient-conf && cat environment hosts.json password.env config/ddclient.conf && rm -rf "$PWD"'
+    ...    runagent -m ${module_id} bash -c 'unset $(compgen -v DDCLIENT_) && export AGENT_STATE_DIR=$(mktemp -d) && cd $AGENT_STATE_DIR && printf "${secrets}" > password.env && printf "${environment}" > environment && ${steps} && set -a && . ./environment && set +a && write-ddclient-conf && cat environment hosts.json password.env config/ddclient.conf && rm -rf "$PWD"'
     ...    return_rc=True
     Should Be Equal As Integers    ${rc}  0
     RETURN    ${output}
