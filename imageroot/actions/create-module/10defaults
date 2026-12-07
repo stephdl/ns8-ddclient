@@ -5,11 +5,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
-import agent
 import ddclient_protocols as dp
 
-agent.set_env("DDCLIENT_DAEMON", "300")
-for key, default in dp.IP_DEFAULTS.items():
-    agent.set_env(key, default)
+# No default settings in the environment: clone-module copies only the
+# variables the new instance lacks, so a default would hide the source value.
+# The readers fall back to the defaults themselves
 dp.write_hosts([])
 dp.write_secrets({})
