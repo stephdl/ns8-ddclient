@@ -61,7 +61,7 @@ api-cli run add-host --agent module/ddclient1 --data - <<EOF
 {
     "host": "domain.dynu.net",
     "protocol": "dyndns2",
-    "server": "api.dynu.net",
+    "server": "api.dynu.com",
     "login": "username",
     "password": "XXXXXXX",
     "ipv6": false
