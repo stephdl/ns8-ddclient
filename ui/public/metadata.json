@@ -1,19 +1,22 @@
 {
   "name": "ddclient",
+  "upstream_name": "ddclient version set automatically",
   "description": {
-    "en": "My ddclient module"
+    "en": "Keep dynamic DNS names up to date with the public address of the server, for many providers."
   },
-  "categories": [],
+  "categories": [
+    "system_administration"
+  ],
   "authors": [
     {
-      "name": "Name Surname",
-      "email": "author@yourmail.org"
+      "name": "Stephane de Labrusse",
+      "email": "stephdl@de-labrusse.fr"
     }
   ],
   "docs": {
-    "documentation_url": "https://docs.ddclient.com/",
-    "bug_url": "https://github.com/NethServer/dev",
-    "code_url": "https://github.com/author/ns8-ddclient"
+    "documentation_url": "https://github.com/stephdl/ns8-ddclient#readme",
+    "bug_url": "https://github.com/stephdl/dev/issues",
+    "code_url": "https://github.com/stephdl/ns8-ddclient"
   },
-  "source": "ghcr.io/nethserver/ddclient"
+  "source": "ghcr.io/stephdl/ddclient"
 }
