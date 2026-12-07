@@ -11,7 +11,8 @@ import sys
 import ddclient_protocols as dp
 
 data = json.load(sys.stdin)
-hosts = dp.read_hosts()
-entry = {"id": dp.new_host_id(hosts), "server": "", "login": "", "root_domain": "", "ipv6": False}
-dp.save_host_request(data, entry, hosts, dp.read_secret_file())
+with dp.locked():
+    hosts = dp.read_hosts()
+    entry = {"id": dp.new_host_id(hosts), "server": "", "login": "", "root_domain": "", "ipv6": False}
+    dp.save_host_request(data, entry, hosts, dp.read_secret_file())
 json.dump({"id": entry["id"]}, fp=sys.stdout)

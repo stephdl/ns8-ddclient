@@ -30,7 +30,7 @@ for entry in dp.read_hosts():
         # Same check as bin/write-ddclient-conf, so the UI can say why a host
         # is not updated
         "entry_error": dp.host_error(entry, secrets),
-        "status": dp.host_status(cache, entry["host"]),
+        "status": dp.host_status(cache, entry),
     })
 
 json.dump(config, fp=sys.stdout)

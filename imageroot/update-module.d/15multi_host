@@ -21,7 +21,8 @@ for key, default in {"DDCLIENT_DAEMON": "300", **dp.IP_DEFAULTS}.items():
     if key not in os.environ:
         agent.set_env(key, default)
 
-hosts = dp.migrate_if_needed(os.environ)
+with dp.locked():
+    hosts = dp.migrate_if_needed(os.environ)
 for key in dp.LEGACY_ENV:
     agent.unset_env(key)
 if hosts:

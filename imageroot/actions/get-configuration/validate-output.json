@@ -195,6 +195,10 @@
                                 }
                             }
                         ]
+                    },
+                    "added": {
+                        "type": "integer",
+                        "description": "Time the host name was set. Older cache lines belong to a host removed or renamed before"
                     }
                 }
             }

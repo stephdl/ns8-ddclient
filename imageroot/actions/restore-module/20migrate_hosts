@@ -17,4 +17,5 @@ import sys
 import ddclient_protocols as dp
 
 request = json.load(sys.stdin)
-dp.migrate_if_needed(request['environment'])
+with dp.locked():
+    dp.migrate_if_needed(request['environment'])

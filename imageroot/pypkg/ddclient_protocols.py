@@ -10,18 +10,22 @@
 # host entry complete.
 #
 
+import contextlib
+import fcntl
 import functools
 import json
 import os
 import secrets as pysecrets
 import subprocess
 import sys
+import time
 
 import agent
 
 DESCRIPTOR = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "etc", "protocols.json")
 SECRETS_FILE = "password.env"
 HOSTS_FILE = "hosts.json"
+LOCK_FILE = "hosts.lock"
 SECRET_NAMES = ["password", "apikey", "secretapikey"]
 SECRET_KEYS = ["DDCLIENT_" + name.upper() for name in SECRET_NAMES]
 HOST_FIELDS = ["host", "protocol", "server", "login", "root_domain", "ipv6"]
@@ -137,6 +141,10 @@ def save_host_request(data, entry, hosts, secrets):
     """Apply an add-host or alter-host request to entry, check it, then write
     the host list and the secrets. Exit with a validation error otherwise."""
     protocol_changed = data["protocol"] != entry.get("protocol")
+    if data["host"].lower() != entry.get("host", "").lower():
+        # ddclient keeps cache lines by name: older lines belong to a host
+        # removed or renamed before
+        entry["added"] = int(time.time())
     for field in HOST_FIELDS:
         if field in data:
             entry[field] = data[field]
@@ -164,6 +172,18 @@ def save_host_request(data, entry, hosts, secrets):
     if len(others) == len(hosts):
         hosts = hosts + [entry]
     write_hosts([entry if other["id"] == entry["id"] else other for other in hosts])
+
+
+@contextlib.contextmanager
+def locked(name=LOCK_FILE):
+    """Serialize tasks that read and write the host list: NS8 runs module
+    tasks in parallel, and the last writer would win."""
+    with open(name, "a") as fp:
+        fcntl.flock(fp, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fp, fcntl.LOCK_UN)
 
 
 def read_secret_file():
@@ -237,10 +257,10 @@ def read_cache():
     return parse_cache(result.stdout)
 
 
-def host_status(cache, host):
-    """Tell what ddclient last did for host, from its cache line."""
-    line = None if cache is None else cache.get(host.lower())
-    if line is None:
+def host_status(cache, entry):
+    """Tell what ddclient last did for a host, from its cache line."""
+    line = None if cache is None else cache.get(entry["host"].lower())
+    if line is None or int(line.get("atime") or 0) < entry.get("added", 0):
         return None
     mtime = int(line.get("mtime") or 0)
     atime = int(line.get("atime") or 0)
@@ -266,9 +286,11 @@ def migrate_if_needed(environ):
     """Move a single host layout to the host list, unless hosts exist.
     Decide from the data: create-module writes an empty hosts.json before a
     restore brings back an old backup without one."""
-    if not environ.get("DDCLIENT_HOST") or read_hosts():
-        return []
     old = read_secret_file()
+    if not environ.get("DDCLIENT_HOST") or read_hosts():
+        if any(key in old for key in SECRET_KEYS):
+            write_secrets({key: value for key, value in old.items() if key not in SECRET_KEYS})
+        return []
     hosts, secrets = migrate_single_host(environ, old)
     # Keep the old keys until hosts.json is written: a crash in between
     # leaves a state the next run can migrate again
