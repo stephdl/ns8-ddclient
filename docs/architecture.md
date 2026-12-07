@@ -14,6 +14,28 @@ name as tag.
 The module never edits `ddclient.conf` by hand. Actions write the module state, and
 `bin/write-ddclient-conf` renders the configuration from it every time the container starts.
 
+```mermaid
+flowchart LR
+    A[Admin browser] -- "cluster-admin" --> API["api-server"]
+    subgraph NS8["NS8 node"]
+        API -- "tasks" --> AG["module agent<br/>actions"]
+        AG --> ST[("module state<br/>environment, hosts.json,<br/>password.env")]
+        subgraph Pod["rootless pod ddclient.service"]
+            APP["ddclient-app.service<br/>ddclient 4 daemon, user abc"]
+        end
+        ST -- "write-ddclient-conf<br/>at each start" --> CONF["config/ddclient.conf"]
+        CONF -- "podman cp" --> APP
+        ST -- "env-file: password.env" --> APP
+        APP --- CV[("volume cache<br/>ddclient.cache")]
+        AG -. "reads the status" .-> CV
+        APP -- "tag ddclientN" --> J["journald"]
+    end
+    APP -- "HTTPS: public address" --> W["api.ipify.org<br/>api6.ipify.org"]
+    APP -- "HTTPS: update" --> P["DNS providers"]
+```
+
+The pod opens no port. Every connection goes out from the container.
+
 ## Module state
 
 | File | Content | In the backup |
@@ -23,6 +45,21 @@ The module never edits `ddclient.conf` by hand. Actions write the module state, 
 | `password.env` | One line per secret and host: `DDCLIENT_PASSWORD_<ID>`, `DDCLIENT_APIKEY_<ID>`, `DDCLIENT_SECRETAPIKEY_<ID>`. Mode 600 | yes |
 | `config/ddclient.conf` | Rendered configuration, copied into the container | no, rendered again |
 | volume `cache` | ddclient cache, the status of each host | no |
+
+```mermaid
+flowchart LR
+    subgraph Backup["in the backup"]
+        E["environment<br/>global settings"]
+        H["hosts.json<br/>id, host, protocol, server,<br/>login, root_domain, ipv6"]
+        S["password.env<br/>DDCLIENT_PASSWORD_ID<br/>DDCLIENT_APIKEY_ID<br/>DDCLIENT_SECRETAPIKEY_ID"]
+    end
+    subgraph Rebuilt["rebuilt or lost"]
+        C["config/ddclient.conf"]
+        V[("volume cache")]
+    end
+    E & H --> C
+    S -. "referenced by name only<br/>password_env=..." .-> C
+```
 
 Secrets never go through `agent.set_env()`, which would store them in Redis. `password.env`
 reaches the container with `--env-file`, and the configuration refers to each secret with
@@ -60,6 +97,29 @@ or a root domain that does not match. The other entries are still written.
 `80restart`, which runs `systemctl --user try-restart` on the units: the new configuration
 is rendered and ddclient checks the hosts again.
 
+```mermaid
+sequenceDiagram
+    actor Admin
+    participant UI as Hosts page
+    participant Act as add-host / alter-host
+    participant St as module state
+    participant Unit as ddclient-app.service
+    participant D as ddclient
+    Admin->>UI: Save the host
+    UI->>Act: task with the fields and secrets
+    Act->>St: lock hosts.lock
+    Act->>Act: check name, protocol fields
+    alt refused
+        Act-->>UI: validation-failed, field and error
+    else accepted
+        Act->>St: write password.env, then hosts.json
+        Act->>Unit: 80restart: try-restart
+        Unit->>St: write-ddclient-conf
+        Unit->>D: start with the new ddclient.conf
+        D->>D: check each host, update if the address changed
+    end
+```
+
 ## Status cache
 
 The cache volume keeps the ddclient cache across restarts, so a restart does not send every
@@ -70,6 +130,22 @@ host again, and the status survives. ddclient keeps one line per host name with 
 `get-configuration` reads the cache from the volume with `podman unshare`, not from the
 container, so the status shows while the container restarts. A cache line older than the
 `added` time of an entry belongs to a host removed or renamed before, and is ignored.
+
+```mermaid
+flowchart TD
+    A{"cache line for the host,<br/>newer than added?"} -- no --> N["status null<br/>Not checked yet"]
+    A -- yes --> B{"status-ipv4 set?"}
+    B -- yes --> G{"value"}
+    G -- "good" --> U["Updated"]
+    G -- "nochg" --> D["Up to date"]
+    G -- "badauth, nohost..." --> R["provider error, red"]
+    B -- no --> F{"atime > mtime?"}
+    F -- yes --> X["failed, red"]
+    F -- no --> K["unknown, gray"]
+```
+
+A host that `host_error()` rejects shows **Not updated** whatever its cache line says, since
+it is not in the configuration.
 
 ## Forced update
 
@@ -85,6 +161,26 @@ the daemon. Two ddclient behaviors shape it:
 
 `--timeout=20` limits each provider request. `update.lock` keeps two passes from writing
 the cache at the same time.
+
+```mermaid
+sequenceDiagram
+    actor Admin
+    participant Act as update-hosts
+    participant App as ddclient-app container
+    participant P as DNS providers
+    participant C as cache volume
+    Admin->>Act: Update now
+    Act->>Act: wait until ddclient-app is active, take update.lock
+    Act->>App: podman exec -i --user abc, ddclient.conf on stdin
+    App->>App: copy without daemon=, ddclient --force --timeout=20
+    loop every valid host
+        App->>P: send the current address
+        P-->>App: good, nochg, badauth...
+    end
+    App->>C: rewrite the cache, all hosts
+    Act->>C: read the cache
+    Act-->>Admin: status of each host, ddclient output in the task log
+```
 
 ## Install, update, restore
 
@@ -103,6 +199,17 @@ the cache at the same time.
 `migrate_if_needed()` decides from the data, not from the presence of `hosts.json`, and
 writes the new secrets before it removes the old ones, so an interrupted update can run
 again.
+
+```mermaid
+flowchart TD
+    S["1.2.x state<br/>DDCLIENT_HOST, LOGIN, PROTOCOL...<br/>DDCLIENT_PASSWORD"] --> M{"legacy host in the data?"}
+    M -- no --> Clean["remove the legacy variables"]
+    M -- yes --> W1["password.env: old and new keys<br/>DDCLIENT_PASSWORD + DDCLIENT_PASSWORD_ID"]
+    W1 --> W2["hosts.json: one entry with a new id"]
+    W2 --> W3["password.env: new keys only"]
+    W3 --> Clean
+    Clean --> R["restart: conf rendered from hosts.json"]
+```
 
 ## UI
 
