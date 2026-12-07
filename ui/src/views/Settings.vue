@@ -32,148 +32,146 @@
         />
       </cv-column>
     </cv-row>
+    <cv-row v-if="error.updateHosts">
+      <cv-column>
+        <NsInlineNotification
+          kind="error"
+          :title="$t('action.update-hosts')"
+          :description="error.updateHosts"
+          :showCloseButton="false"
+        />
+      </cv-column>
+    </cv-row>
+    <cv-row v-if="error.removeHost">
+      <cv-column>
+        <NsInlineNotification
+          kind="error"
+          :title="$t('action.remove-host')"
+          :description="error.removeHost"
+          :showCloseButton="false"
+        />
+      </cv-column>
+    </cv-row>
+    <cv-row>
+      <cv-column class="page-subtitle">
+        <h4>{{ $t("hosts.title") }}</h4>
+      </cv-column>
+    </cv-row>
     <cv-row>
       <cv-column>
-        <NsInlineNotification
-          kind="info"
-          :title="$t('settings.external_ip')"
-          :description="descriptionMessage"
-          :showCloseButton="false"
-        />
+        <cv-tile light>
+          <div v-if="hosts.length" class="toolbar mg-bottom">
+            <NsButton
+              kind="secondary"
+              :icon="Restart20"
+              :loading="loading.updateHosts"
+              :disabled="loading.getConfiguration || loading.updateHosts"
+              @click="updateHosts"
+              >{{ $t("hosts.update_now") }}</NsButton
+            >
+            <NsButton
+              kind="primary"
+              :icon="Add20"
+              :disabled="loading.getConfiguration"
+              @click="showAddHost"
+              >{{ $t("hosts.add_host") }}</NsButton
+            >
+          </div>
+          <NsDataTable
+            :allRows="tableRows"
+            :columns="i18nTableColumns"
+            :rawColumns="tableColumns"
+            :sortable="true"
+            :pageSizes="[]"
+            :overflow-menu="true"
+            :isLoading="loading.getConfiguration"
+            :skeletonRows="3"
+            @updatePage="tablePage = $event"
+          >
+            <template slot="empty-state">
+              <NsEmptyState :title="$t('hosts.no_hosts')">
+                <template #description>
+                  <div class="mg-bottom">
+                    {{ $t("hosts.no_hosts_description") }}
+                  </div>
+                  <NsButton kind="primary" :icon="Add20" @click="showAddHost">{{
+                    $t("hosts.add_host")
+                  }}</NsButton>
+                </template>
+              </NsEmptyState>
+            </template>
+            <template slot="data">
+              <cv-data-table-row
+                v-for="(row, rowIndex) in tablePage"
+                :key="`${rowIndex}`"
+                :value="`${rowIndex}`"
+              >
+                <cv-data-table-cell class="break-word">{{
+                  row.host
+                }}</cv-data-table-cell>
+                <cv-data-table-cell>{{ row.protocol }}</cv-data-table-cell>
+                <cv-data-table-cell>{{
+                  row.ipv6 ? $t("hosts.yes") : $t("hosts.no")
+                }}</cv-data-table-cell>
+                <cv-data-table-cell>{{
+                  row.published_ip || "-"
+                }}</cv-data-table-cell>
+                <cv-data-table-cell>{{
+                  lastUpdate(row.mtime)
+                }}</cv-data-table-cell>
+                <cv-data-table-cell>
+                  <cv-interactive-tooltip
+                    v-if="row.entry_error"
+                    direction="bottom"
+                  >
+                    <template slot="trigger">
+                      <NsTag
+                        kind="warm-gray"
+                        :label="$t('hosts.not_updated')"
+                      />
+                    </template>
+                    <template slot="content">{{
+                      entryErrorMessage(row)
+                    }}</template>
+                  </cv-interactive-tooltip>
+                  <NsTag
+                    v-else
+                    :kind="statusKind(row.state)"
+                    :label="statusLabel(row.state)"
+                  />
+                </cv-data-table-cell>
+                <cv-data-table-cell class="table-overflow-menu-cell">
+                  <cv-overflow-menu flip-menu class="table-overflow-menu">
+                    <cv-overflow-menu-item @click="showEditHost(row)">
+                      <NsMenuItem
+                        :icon="Edit20"
+                        :label="$t('hosts.edit_host')"
+                      />
+                    </cv-overflow-menu-item>
+                    <NsMenuDivider />
+                    <cv-overflow-menu-item danger @click="showDeleteHost(row)">
+                      <NsMenuItem
+                        :icon="TrashCan20"
+                        :label="$t('hosts.delete_host')"
+                      />
+                    </cv-overflow-menu-item>
+                  </cv-overflow-menu>
+                </cv-data-table-cell>
+              </cv-data-table-row>
+            </template>
+          </NsDataTable>
+        </cv-tile>
       </cv-column>
     </cv-row>
-    <cv-row v-if="entryErrorMessage">
-      <cv-column>
-        <NsInlineNotification
-          kind="warning"
-          :title="$t('settings.entry_not_written_title')"
-          :description="entryErrorMessage"
-          :showCloseButton="false"
-        />
-      </cv-column>
-    </cv-row>
-    <cv-row v-if="isProtocolUnsupported">
-      <cv-column>
-        <NsInlineNotification
-          kind="warning"
-          :title="$t('settings.unsupported_protocol_title')"
-          :description="
-            $t('settings.unsupported_protocol_description', {
-              protocol: configuredProtocol,
-            })
-          "
-          :showCloseButton="false"
-        />
+    <cv-row>
+      <cv-column class="page-subtitle">
+        <h4>{{ $t("settings.global_settings") }}</h4>
       </cv-column>
     </cv-row>
     <cv-row>
       <cv-column>
         <cv-tile light>
           <cv-form @submit.prevent="configureModule">
-            <NsTextInput
-              :label="$t('settings.ddclient_fqdn')"
-              placeholder="ddclient.example.org"
-              v-model.trim="ddclient_host"
-              class="mg-bottom"
-              :invalid-message="$t(error.ddclient_host)"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              ref="ddclient_host"
-            >
-              <template #tooltip>{{
-                $t("settings.ddclient_fqdn_tooltip")
-              }}</template>
-            </NsTextInput>
-            <cv-dropdown
-              class="maxwidth"
-              :light="true"
-              v-model="ddclient_protocol"
-              :up="false"
-              :inline="false"
-              :helper-text="$t('settings.ddclient_protocol_tooltip')"
-              :hide-selected="false"
-              :invalid-message="$t(error.ddclient_protocol)"
-              :label="$t('settings.ddclient_protocol')"
-              :placeholder="$t('settings.ddclient_protocol_placeholder')"
-              ref="ddclient_protocol"
-              :disabled="loading.getConfiguration || loading.configureModule"
-            >
-              <cv-dropdown-item
-                v-for="protocol in protocolNames"
-                :key="protocol"
-                :value="protocol"
-                >{{ protocol }}</cv-dropdown-item
-              >
-            </cv-dropdown>
-            <NsTextInput
-              :label="$t('settings.provider_fqdn')"
-              :placeholder="defaultServer || 'providers.example.org'"
-              :helper-text="$t('settings.provider_fqdn_helper')"
-              v-model.trim="ddclient_server"
-              class="mg-bottom"
-              :invalid-message="$t(error.ddclient_server)"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              ref="ddclient_server"
-            >
-            </NsTextInput>
-            <NsTextInput
-              v-if="usesVar('login')"
-              :label="$t('settings.ddclient_login')"
-              placeholder="username"
-              v-model.trim="ddclient_login"
-              class="mg-bottom"
-              :invalid-message="$t(error.ddclient_login)"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              ref="ddclient_login"
-            >
-            </NsTextInput>
-            <NsTextInput
-              v-if="usesVar('password')"
-              :label="$t('settings.ddclient_password')"
-              :placeholder="secretPlaceholder('password')"
-              type="password"
-              v-model.trim="ddclient_password"
-              class="mg-bottom"
-              :invalid-message="$t(error.ddclient_password)"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              ref="ddclient_password"
-            >
-            </NsTextInput>
-            <NsTextInput
-              v-if="usesVar('apikey')"
-              :label="$t('settings.ddclient_apikey')"
-              :placeholder="secretPlaceholder('apikey')"
-              type="password"
-              v-model.trim="ddclient_apikey"
-              class="mg-bottom"
-              :invalid-message="$t(error.ddclient_apikey)"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              ref="ddclient_apikey"
-            >
-            </NsTextInput>
-            <NsTextInput
-              v-if="usesVar('secretapikey')"
-              :label="$t('settings.ddclient_secretapikey')"
-              :placeholder="secretPlaceholder('secretapikey')"
-              type="password"
-              v-model.trim="ddclient_secretapikey"
-              class="mg-bottom"
-              :invalid-message="$t(error.ddclient_secretapikey)"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              ref="ddclient_secretapikey"
-            >
-            </NsTextInput>
-            <NsTextInput
-              v-if="usesVar('root-domain')"
-              :label="$t('settings.ddclient_root_domain')"
-              placeholder="example.com"
-              :helper-text="$t('settings.ddclient_root_domain_helper')"
-              v-model.trim="ddclient_root_domain"
-              class="mg-bottom"
-              :invalid-message="$t(error.ddclient_root_domain)"
-              :disabled="loading.getConfiguration || loading.configureModule"
-              ref="ddclient_root_domain"
-            >
-            </NsTextInput>
             <!-- advanced options -->
             <cv-accordion ref="accordion" class="maxwidth mg-bottom">
               <cv-accordion-item :open="toggleAccordion[0]">
@@ -189,6 +187,7 @@
                     :hide-selected="false"
                     :invalid-message="$t(error.ddclient_daemon)"
                     :label="$t('settings.select_ddclient_daemon_renew')"
+                    class="mg-bottom"
                     :disabled="
                       loading.getConfiguration || loading.configureModule
                     "
@@ -215,22 +214,74 @@
                       $t("settings.ddclient_daemon_3600s")
                     }}</cv-dropdown-item>
                   </cv-dropdown>
-                  <cv-toggle
-                    :value="ddclient_ipv6"
-                    :label="$t('settings.enable_ipv6')"
-                    v-model="isIpv6Enabled"
-                    :disabled="
-                      loading.getConfiguration || loading.configureModule
-                    "
-                    class="mg-bottom"
-                  >
-                    <template slot="text-left">{{
-                      $t("settings.disabled")
-                    }}</template>
-                    <template slot="text-right">{{
-                      $t("settings.enabled")
-                    }}</template>
-                  </cv-toggle>
+                  <cv-radio-group :vertical="true" class="mg-bottom">
+                    <cv-radio-button
+                      v-model="ddclient_ip_source"
+                      name="ip_source"
+                      value="web"
+                      :label="$t('settings.ip_source_web')"
+                      :disabled="
+                        loading.getConfiguration || loading.configureModule
+                      "
+                    />
+                    <cv-radio-button
+                      v-model="ddclient_ip_source"
+                      name="ip_source"
+                      value="static"
+                      :label="$t('settings.ip_source_static')"
+                      :disabled="
+                        loading.getConfiguration || loading.configureModule
+                      "
+                    />
+                  </cv-radio-group>
+                  <template v-if="ddclient_ip_source === 'web'">
+                    <NsTextInput
+                      :label="$t('settings.ddclient_webv4')"
+                      placeholder="api.ipify.org"
+                      v-model.trim="ddclient_webv4"
+                      class="mg-bottom"
+                      :invalid-message="$t(error.ddclient_webv4)"
+                      :disabled="
+                        loading.getConfiguration || loading.configureModule
+                      "
+                      ref="ddclient_webv4"
+                    />
+                    <NsTextInput
+                      :label="$t('settings.ddclient_webv6')"
+                      placeholder="api6.ipify.org"
+                      v-model.trim="ddclient_webv6"
+                      class="mg-bottom"
+                      :invalid-message="$t(error.ddclient_webv6)"
+                      :disabled="
+                        loading.getConfiguration || loading.configureModule
+                      "
+                      ref="ddclient_webv6"
+                    />
+                  </template>
+                  <template v-else>
+                    <NsTextInput
+                      :label="$t('settings.ddclient_staticv4')"
+                      placeholder="203.0.113.10"
+                      v-model.trim="ddclient_staticv4"
+                      class="mg-bottom"
+                      :invalid-message="$t(error.ddclient_staticv4)"
+                      :disabled="
+                        loading.getConfiguration || loading.configureModule
+                      "
+                      ref="ddclient_staticv4"
+                    />
+                    <NsTextInput
+                      :label="$t('settings.ddclient_staticv6')"
+                      placeholder="2001:db8::10"
+                      v-model.trim="ddclient_staticv6"
+                      class="mg-bottom"
+                      :invalid-message="$t(error.ddclient_staticv6)"
+                      :disabled="
+                        loading.getConfiguration || loading.configureModule
+                      "
+                      ref="ddclient_staticv6"
+                    />
+                  </template>
                 </template>
               </cv-accordion-item>
             </cv-accordion>
@@ -255,27 +306,56 @@
         </cv-tile>
       </cv-column>
     </cv-row>
+    <HostModal
+      :isShown="isHostModalShown"
+      :host="currentHost"
+      @hide="isHostModalShown = false"
+      @saved="onHostSaved"
+    />
+    <NsDangerDeleteModal
+      :isShown="isDeleteModalShown"
+      :name="currentHost ? currentHost.host : ''"
+      :title="$t('hosts.delete_host')"
+      :warning="core.$t('common.please_read_carefully')"
+      :description="$t('hosts.delete_description')"
+      :typeToConfirm="
+        $t('hosts.type_host_to_confirm', {
+          name: currentHost ? currentHost.host : '',
+        })
+      "
+      :cancelLabel="core.$t('common.cancel')"
+      :deleteLabel="core.$t('common.understood_delete')"
+      :isErrorShown="!!error.removeHostModal"
+      :errorTitle="$t('action.remove-host')"
+      :errorDescription="error.removeHostModal"
+      :loading="loading.removeHost"
+      @hide="isDeleteModalShown = false"
+      @confirmDelete="removeHost"
+    />
   </cv-grid>
 </template>
 
 <script>
 import to from "await-to-js";
-import descriptor from "../../../imageroot/etc/protocols.json";
 import { mapState } from "vuex";
 import {
   QueryParamService,
   UtilService,
   TaskService,
   IconService,
+  DateTimeService,
   PageTitleService,
 } from "@nethserver/ns8-ui-lib";
+import HostModal from "@/components/HostModal.vue";
 
 export default {
   name: "Settings",
+  components: { HostModal },
   mixins: [
     TaskService,
     IconService,
     UtilService,
+    DateTimeService,
     QueryParamService,
     PageTitleService,
   ],
@@ -288,90 +368,62 @@ export default {
         page: "settings",
       },
       urlCheckInterval: null,
-      ddclient_host: "",
-      ddclient_server: "",
-      ddclient_protocol: "",
-      ddclient_login: "",
-      ddclient_password: "",
-      ddclient_apikey: "",
-      ddclient_secretapikey: "",
-      ddclient_root_domain: "",
-      ddclient_stored_secrets: [],
-      ddclient_entry_error: null,
-      configuredProtocol: "",
-      protocols: descriptor.protocols,
-      ipv4_address: "",
-      ipv6_address: "",
+      hosts: [],
+      tablePage: [],
+      tableColumns: [
+        "host",
+        "protocol",
+        "ipv6",
+        "published_ip",
+        "mtime",
+        "state",
+      ],
+      currentHost: null,
+      isHostModalShown: false,
+      isDeleteModalShown: false,
       ddclient_daemon: "300",
-      isIpv6Enabled: false,
-      ddclient_ipv6: false,
+      ddclient_ip_source: "web",
+      ddclient_webv4: "",
+      ddclient_webv6: "",
+      ddclient_staticv4: "",
+      ddclient_staticv6: "",
       toggleAccordion: [false],
       loading: {
         getConfiguration: false,
         configureModule: false,
+        updateHosts: false,
+        removeHost: false,
       },
       error: {
         getConfiguration: "",
         configureModule: "",
-        ddclient_host: "",
-        ddclient_server: "",
-        ddclient_protocol: "",
-        ddclient_login: "",
-        ddclient_password: "",
-        ddclient_apikey: "",
-        ddclient_secretapikey: "",
-        ddclient_root_domain: "",
+        updateHosts: "",
+        removeHost: "",
+        removeHostModal: "",
         ddclient_daemon: "",
+        ddclient_webv4: "",
+        ddclient_webv6: "",
+        ddclient_staticv4: "",
+        ddclient_staticv6: "",
       },
     };
   },
   computed: {
     ...mapState(["instanceName", "core", "appName"]),
-    protocolNames() {
-      return Object.keys(this.protocols).sort();
+    i18nTableColumns() {
+      return this.tableColumns.map((column) => this.$t("hosts.col_" + column));
     },
-    protocolVars() {
-      const protocol = this.protocols[this.ddclient_protocol];
-      return protocol ? protocol.vars : [];
-    },
-    defaultServer() {
-      const protocol = this.protocols[this.ddclient_protocol];
-      return protocol ? protocol.server : "";
-    },
-    // Secrets are stored for one protocol: after a switch they are cleared
-    storedSecrets() {
-      return this.ddclient_protocol === this.configuredProtocol
-        ? this.ddclient_stored_secrets
-        : [];
-    },
-    entryErrorMessage() {
-      const e = this.ddclient_entry_error;
-      if (!e || e.error === "unsupported_protocol") {
-        return "";
-      }
-      return this.$t("settings.entry_" + e.error + "_description", {
-        field: e.field,
+    tableRows() {
+      return this.hosts.map((h) => {
+        const st = h.status;
+        const ips = st ? [st.ipv4, st.ipv6].filter((ip) => ip) : [];
+        return {
+          ...h,
+          published_ip: ips.join(", "),
+          mtime: st ? st.mtime : 0,
+          state: st ? st.state || "unknown" : "",
+        };
       });
-    },
-    isProtocolUnsupported() {
-      return (
-        this.configuredProtocol !== "" &&
-        !this.protocols[this.configuredProtocol]
-      );
-    },
-    descriptionMessage() {
-      return this.ipv4_address && this.ipv6_address
-        ? this.$t("settings.external_ip_of_the_server_both", {
-            ipv4: this.ipv4_address,
-            ipv6: this.ipv6_address,
-          })
-        : this.ipv4_address
-        ? this.$t("settings.external_ip_of_the_server_ipv4", {
-            ipv4: this.ipv4_address,
-          })
-        : this.$t("settings.external_ip_of_the_server_ipv6", {
-            ipv6: this.ipv6_address,
-          });
     },
   },
   created() {
@@ -388,22 +440,53 @@ export default {
     next();
   },
   methods: {
-    fieldName(varName) {
-      return "ddclient_" + varName.replace(/-/g, "_");
+    lastUpdate(mtime) {
+      return mtime
+        ? this.formatDateDistance(mtime * 1000, new Date(), {
+            addSuffix: true,
+          })
+        : this.$t("hosts.never");
     },
-    usesVar(varName) {
-      return this.protocolVars.some((v) => v.name === varName);
+    statusKind(state) {
+      if (state === "good" || state === "nochg") {
+        return "green";
+      }
+      return state === "" || state === "unknown" ? "gray" : "red";
     },
-    focusProtocol() {
-      // cv-dropdown has no focus() method for focusElement to call
-      this.$nextTick(() => {
-        this.$refs.ddclient_protocol.$el.querySelector("button").focus();
-      });
+    statusLabel(state) {
+      if (state === "") {
+        return this.$t("hosts.status_not_checked");
+      }
+      return this.$te("hosts.status_" + state)
+        ? this.$t("hosts.status_" + state)
+        : state;
     },
-    secretPlaceholder(varName) {
-      return this.storedSecrets.includes(varName)
-        ? this.$t("settings.secret_placeholder_leave_empty_for_unchanged")
-        : "";
+    entryErrorMessage(host) {
+      const e = host.entry_error;
+      return e.error === "unsupported_protocol"
+        ? this.$t("settings.unsupported_protocol_description", {
+            protocol: host.protocol,
+          })
+        : this.$t("settings.entry_" + e.error + "_description", {
+            field: e.field,
+          });
+    },
+    showAddHost() {
+      this.currentHost = null;
+      this.isHostModalShown = true;
+    },
+    showEditHost(row) {
+      this.currentHost = this.hosts.find((h) => h.id === row.id);
+      this.isHostModalShown = true;
+    },
+    showDeleteHost(row) {
+      this.currentHost = this.hosts.find((h) => h.id === row.id);
+      this.error.removeHostModal = "";
+      this.isDeleteModalShown = true;
+    },
+    onHostSaved() {
+      this.isHostModalShown = false;
+      this.getConfiguration();
     },
     async getConfiguration() {
       this.loading.getConfiguration = true;
@@ -449,59 +532,27 @@ export default {
     },
     getConfigurationCompleted(taskContext, taskResult) {
       const config = taskResult.output;
-      this.ddclient_host = config.ddclient_host;
-      this.ddclient_server = config.ddclient_server;
-      this.ddclient_protocol = config.ddclient_protocol;
-      this.ddclient_login = config.ddclient_login;
-      this.ddclient_password = config.ddclient_password;
-      this.ddclient_apikey = config.ddclient_apikey;
-      this.ddclient_secretapikey = config.ddclient_secretapikey;
-      this.ddclient_root_domain = config.ddclient_root_domain;
-      this.ddclient_stored_secrets = config.ddclient_stored_secrets;
-      this.ddclient_entry_error = config.ddclient_entry_error;
-      this.configuredProtocol = config.ddclient_protocol;
-      this.ipv4_address = config.ipv4_address;
-      this.ipv6_address = config.ipv6_address;
+      this.hosts = config.hosts;
       this.ddclient_daemon = config.ddclient_daemon;
-      this.isIpv6Enabled = config.ddclient_ipv6;
+      this.ddclient_ip_source = config.ddclient_ip_source;
+      this.ddclient_webv4 = config.ddclient_webv4;
+      this.ddclient_webv6 = config.ddclient_webv6;
+      this.ddclient_staticv4 = config.ddclient_staticv4;
+      this.ddclient_staticv6 = config.ddclient_staticv6;
+      // The static addresses live in the accordion: keep them in sight
+      this.toggleAccordion = [config.ddclient_ip_source === "static"];
 
       this.loading.getConfiguration = false;
-      this.focusElement("ddclient_host");
     },
     validateConfigureModule() {
       this.clearErrors(this);
 
-      let isValidationOk = true;
-      if (!this.ddclient_host) {
-        this.error.ddclient_host = "common.required";
-
-        if (isValidationOk) {
-          this.focusElement("ddclient_host");
-        }
-        isValidationOk = false;
+      if (this.ddclient_ip_source === "static" && !this.ddclient_staticv4) {
+        this.error.ddclient_staticv4 = "common.required";
+        this.focusElement("ddclient_staticv4");
+        return false;
       }
-      // cv-dropdown keeps a value it has no item for, and would send it back
-      if (!this.protocols[this.ddclient_protocol]) {
-        this.error.ddclient_protocol = "settings.ddclient_protocol_required";
-
-        if (isValidationOk) {
-          this.focusProtocol();
-        }
-        isValidationOk = false;
-      }
-      for (const v of this.protocolVars) {
-        const field = this.fieldName(v.name);
-        const isStored = v.secret && this.storedSecrets.includes(v.name);
-        if (v.required && !this[field] && !isStored) {
-          this.error[field] = "common.required";
-
-          if (isValidationOk) {
-            this.focusElement(field);
-          }
-          isValidationOk = false;
-        }
-      }
-      return isValidationOk;
+      return true;
     },
     configureModuleValidationFailed(validationErrors) {
       this.loading.configureModule = false;
@@ -509,22 +560,17 @@ export default {
 
       for (const validationError of validationErrors) {
         const param = validationError.parameter;
-        // set i18n error message
-        this.error[param] = "settings." + validationError.error;
+        const key = "settings." + validationError.error;
+        this.error[param] = this.$te(key) ? key : "common.required";
 
-        if (!focusAlreadySet) {
-          if (param === "ddclient_protocol") {
-            this.focusProtocol();
-          } else {
-            this.focusElement(param);
-          }
+        if (!focusAlreadySet && this.$refs[param]) {
+          this.toggleAccordion = [true];
+          this.focusElement(param);
           focusAlreadySet = true;
         }
       }
     },
     async configureModule() {
-      this.error.test_imap = false;
-      this.error.test_smtp = false;
       const isValidationOk = this.validateConfigureModule();
       if (!isValidationOk) {
         return;
@@ -555,16 +601,12 @@ export default {
         this.createModuleTaskForApp(this.instanceName, {
           action: taskAction,
           data: {
-            ddclient_host: this.ddclient_host,
-            ddclient_server: this.ddclient_server,
-            ddclient_protocol: this.ddclient_protocol,
-            ddclient_login: this.ddclient_login,
-            ddclient_password: this.ddclient_password,
-            ddclient_apikey: this.ddclient_apikey,
-            ddclient_secretapikey: this.ddclient_secretapikey,
-            ddclient_root_domain: this.ddclient_root_domain,
             ddclient_daemon: this.ddclient_daemon,
-            ddclient_ipv6: this.isIpv6Enabled,
+            ddclient_ip_source: this.ddclient_ip_source,
+            ddclient_webv4: this.ddclient_webv4,
+            ddclient_webv6: this.ddclient_webv6,
+            ddclient_staticv4: this.ddclient_staticv4,
+            ddclient_staticv6: this.ddclient_staticv6,
           },
           extra: {
             title: this.$t("settings.instance_configuration", {
@@ -595,6 +637,91 @@ export default {
       // reload configuration
       this.getConfiguration();
     },
+    async updateHosts() {
+      this.loading.updateHosts = true;
+      this.error.updateHosts = "";
+      const taskAction = "update-hosts";
+      const eventId = this.getUuid();
+
+      this.core.$root.$once(
+        `${taskAction}-aborted-${eventId}`,
+        this.updateHostsAborted
+      );
+      this.core.$root.$once(
+        `${taskAction}-completed-${eventId}`,
+        this.updateHostsCompleted
+      );
+      const res = await to(
+        this.createModuleTaskForApp(this.instanceName, {
+          action: taskAction,
+          data: {},
+          extra: {
+            title: this.$t("action." + taskAction),
+            isProgressNotified: false,
+            eventId,
+          },
+        })
+      );
+      const err = res[0];
+
+      if (err) {
+        console.error(`error creating task ${taskAction}`, err);
+        this.error.updateHosts = this.getErrorMessage(err);
+        this.loading.updateHosts = false;
+      }
+    },
+    updateHostsAborted(taskResult, taskContext) {
+      console.error(`${taskContext.action} aborted`, taskResult);
+      this.error.updateHosts = this.$t("error.generic_error");
+      this.loading.updateHosts = false;
+    },
+    updateHostsCompleted() {
+      this.loading.updateHosts = false;
+      this.getConfiguration();
+    },
+    async removeHost() {
+      this.loading.removeHost = true;
+      this.error.removeHostModal = "";
+      const taskAction = "remove-host";
+      const eventId = this.getUuid();
+
+      this.core.$root.$once(
+        `${taskAction}-aborted-${eventId}`,
+        this.removeHostAborted
+      );
+      this.core.$root.$once(
+        `${taskAction}-completed-${eventId}`,
+        this.removeHostCompleted
+      );
+      const res = await to(
+        this.createModuleTaskForApp(this.instanceName, {
+          action: taskAction,
+          data: { id: this.currentHost.id },
+          extra: {
+            title: this.$t("action." + taskAction),
+            description: this.$t("settings.configuring"),
+            eventId,
+          },
+        })
+      );
+      const err = res[0];
+
+      if (err) {
+        console.error(`error creating task ${taskAction}`, err);
+        this.error.removeHostModal = this.getErrorMessage(err);
+        this.loading.removeHost = false;
+      }
+    },
+    removeHostAborted(taskResult, taskContext) {
+      console.error(`${taskContext.action} aborted`, taskResult);
+      this.error.removeHostModal = this.$t("error.generic_error");
+      this.loading.removeHost = false;
+    },
+    removeHostCompleted() {
+      this.loading.removeHost = false;
+      this.isDeleteModalShown = false;
+      this.getConfiguration();
+    },
   },
 };
 </script>
@@ -607,5 +734,16 @@ export default {
 
 .maxwidth {
   max-width: 38rem;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: $spacing-03;
+}
+
+.break-word {
+  word-wrap: break-word;
+  max-width: 30vw;
 }
 </style>

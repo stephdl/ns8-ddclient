@@ -43,12 +43,10 @@
       <cv-column :md="4" :max="4">
         <NsInfoCard
           light
-          :title="$t('status.ddclient_webapp')"
-          :description="
-            this.ddclient_host
-              ? this.ddclient_host
-              : $t('status.not_configured')
+          :title="
+            $tc('status.hosts_count', hosts.length, { count: hosts.length })
           "
+          :description="$t('status.hosts_in_error', { count: hostsInError })"
           :icon="Wikis32"
           :loading="loading.getConfiguration"
           :isErrorShown="error.getConfiguration"
@@ -310,7 +308,7 @@ export default {
       urlCheckInterval: null,
       isRedirectChecked: false,
       redirectTimeout: 0,
-      ddclient_host: "",
+      hosts: [],
       status: {
         instance: "",
         services: [],
@@ -334,6 +332,11 @@ export default {
   },
   computed: {
     ...mapState(["instanceName", "instanceLabel", "core", "appName"]),
+    hostsInError() {
+      return this.hosts.filter(
+        (h) => h.entry_error || (h.status && h.status.state === "failed")
+      ).length;
+    },
     installationNodeTitle() {
       if (this.status && this.status.node) {
         if (this.status.node_ui_name) {
@@ -422,7 +425,7 @@ export default {
     },
     getConfigurationCompleted(taskContext, taskResult) {
       const config = taskResult.output;
-      this.ddclient_host = config.ddclient_host;
+      this.hosts = config.hosts;
       this.loading.getConfiguration = false;
     },
     async getStatus() {
