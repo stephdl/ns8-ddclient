@@ -42,16 +42,6 @@
         />
       </cv-column>
     </cv-row>
-    <cv-row v-if="error.removeHost">
-      <cv-column>
-        <NsInlineNotification
-          kind="error"
-          :title="$t('action.remove-host')"
-          :description="error.removeHost"
-          :showCloseButton="false"
-        />
-      </cv-column>
-    </cv-row>
     <cv-row>
       <cv-column class="page-subtitle">
         <h4>{{ $t("hosts.title") }}</h4>
@@ -398,7 +388,6 @@ export default {
         getConfiguration: "",
         configureModule: "",
         updateHosts: "",
-        removeHost: "",
         removeHostModal: "",
         ddclient_daemon: "",
         ddclient_webv4: "",

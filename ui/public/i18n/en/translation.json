@@ -79,7 +79,8 @@
     "ddclient_webv6": "Web service URL for IPv6",
     "ddclient_staticv4": "Static IPv4 address",
     "ddclient_staticv6": "Static IPv6 address",
-    "host_exists": "This dynamic domain name already exists"
+    "host_exists": "This dynamic domain name already exists",
+    "host_not_found": "This host was removed meanwhile. Reload the page"
   },
   "about": {
     "title": "About"

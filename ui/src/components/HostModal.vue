@@ -322,7 +322,13 @@ export default {
       for (const validationError of validationErrors) {
         const param = validationError.parameter;
         const key = "settings." + validationError.error;
-        this.error[param] = this.$te(key) ? key : "error.validation_error";
+        const message = this.$te(key) ? key : "error.validation_error";
+        // An error without a form field, like a host removed meanwhile
+        if (!(param in this.error)) {
+          this.error.save = this.$t(message);
+          continue;
+        }
+        this.error[param] = message;
 
         if (!focusAlreadySet && this.$refs[param]) {
           this.focusElement(param);
