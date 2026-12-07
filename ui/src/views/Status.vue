@@ -278,6 +278,7 @@
 </template>
 
 <script>
+import { isHostInError } from "../hostState";
 import to from "await-to-js";
 import { mapState } from "vuex";
 import {
@@ -333,9 +334,7 @@ export default {
   computed: {
     ...mapState(["instanceName", "instanceLabel", "core", "appName"]),
     hostsInError() {
-      return this.hosts.filter(
-        (h) => h.entry_error || (h.status && h.status.state === "failed")
-      ).length;
+      return this.hosts.filter(isHostInError).length;
     },
     installationNodeTitle() {
       if (this.status && this.status.node) {

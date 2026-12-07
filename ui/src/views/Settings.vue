@@ -203,21 +203,6 @@ export default {
   },
   computed: {
     ...mapState(["instanceName", "core", "appName"]),
-    i18nTableColumns() {
-      return this.tableColumns.map((column) => this.$t("hosts.col_" + column));
-    },
-    tableRows() {
-      return this.hosts.map((h) => {
-        const st = h.status;
-        const ips = st ? [st.ipv4, st.ipv6].filter((ip) => ip) : [];
-        return {
-          ...h,
-          published_ip: ips.join(", "),
-          mtime: st ? st.mtime : 0,
-          state: st ? st.state || "unknown" : "",
-        };
-      });
-    },
   },
   created() {
     this.getConfiguration();

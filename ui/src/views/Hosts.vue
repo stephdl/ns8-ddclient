@@ -1,5 +1,5 @@
 <!--
-  Copyright (C) 2022 Nethesis S.r.l.
+  Copyright (C) 2026 Nethesis S.r.l.
   SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <template>
@@ -171,6 +171,7 @@
 </template>
 
 <script>
+import { hostState, hostStateKind } from "../hostState";
 import to from "await-to-js";
 import { mapState } from "vuex";
 import {
@@ -241,7 +242,7 @@ export default {
           ...h,
           published_ip: ips.join(", "),
           mtime: st ? st.mtime : 0,
-          state: st ? st.state || "unknown" : "",
+          state: hostState(h),
         };
       });
     },
@@ -268,10 +269,7 @@ export default {
         : this.$t("hosts.never");
     },
     statusKind(state) {
-      if (state === "good" || state === "nochg") {
-        return "green";
-      }
-      return state === "" || state === "unknown" ? "gray" : "red";
+      return hostStateKind(state);
     },
     statusLabel(state) {
       if (state === "") {
