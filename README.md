@@ -17,34 +17,54 @@ Output example:
 
 ## Configure
 
-Let's assume that the ddclient instance is named `ddclient1`.
+Let's assume that the ddclient instance is named `ddclient1`. One instance
+updates any number of host names, each with its own provider.
 
-Launch `configure-module`, by setting the following parameters:
-- `ddclient_host`: a fully qualified domain name for the dynamic hostname
-- `ddclient_ipv6`: enable the ipv6
-- `ddclient_protocol`: protocol to the provider, one of the keys of `imageroot/etc/protocols.json`
-- `ddclient_server`: FQDN to the provider api. An empty string selects the protocol default
-- `ddclient_daemon`: time renew in second to the provider
-- `ddclient_login`: login to the provider, for the protocols that use it
-- `ddclient_password`: password or token for the provider, for the protocols that use it
-- `ddclient_apikey`, `ddclient_secretapikey`: API keys, for `porkbun`
-- `ddclient_root_domain`: root domain of `ddclient_host`, for `porkbun`. Optional
+### Global settings
 
-The last five are optional. An empty or missing secret (`ddclient_password`,
-`ddclient_apikey`, `ddclient_secretapikey`) keeps the stored value.
-
-Example:
+`configure-module` sets what all hosts share:
+- `ddclient_daemon`: seconds between two checks of the public address
+- `ddclient_ip_source`: `web` asks a web service for the public address,
+  `static` uses the addresses given below. Default `web`
+- `ddclient_webv4`, `ddclient_webv6`: web services for the `web` source. An
+  empty string selects `api.ipify.org` and `api6.ipify.org`
+- `ddclient_staticv4`, `ddclient_staticv6`: addresses for the `static`
+  source. The IPv4 one is required with it
 
 ```
 api-cli run configure-module --agent module/ddclient1 --data - <<EOF
 {
     "ddclient_daemon": "300",
-    "ddclient_host": "domain.dynu.net",
-    "ddclient_ipv6": false,
-    "ddclient_login": "username",
-    "ddclient_password": "XXXXXXX",
-    "ddclient_protocol": "dyndns2",
-    "ddclient_server": "api.dynu.net"
+    "ddclient_ip_source": "web",
+    "ddclient_webv4": "",
+    "ddclient_webv6": ""
+}
+EOF
+```
+
+### Hosts
+
+`add-host` adds a host name and returns its `id`:
+- `host`: fully qualified host name to update
+- `protocol`: protocol of the provider, one of the keys of `imageroot/etc/protocols.json`
+- `server`: FQDN of the provider API. An empty string selects the protocol default
+- `login`: login to the provider, for the protocols that use it
+- `password`: password or token for the provider, for the protocols that use it
+- `apikey`, `secretapikey`: API keys, for `porkbun`
+- `root_domain`: root domain of `host`, for `porkbun`. Optional
+- `ipv6`: also publish the IPv6 address of the server
+
+Only `host` and `protocol` are required. A host name can be used once.
+
+```
+api-cli run add-host --agent module/ddclient1 --data - <<EOF
+{
+    "host": "domain.dynu.net",
+    "protocol": "dyndns2",
+    "server": "api.dynu.net",
+    "login": "username",
+    "password": "XXXXXXX",
+    "ipv6": false
 }
 EOF
 ```
@@ -54,22 +74,38 @@ https://kb.porkbun.com/article/190-getting-started-with-the-porkbun-api,
 and enable API access on the domain:
 
 ```
-api-cli run configure-module --agent module/ddclient1 --data - <<EOF
+api-cli run add-host --agent module/ddclient1 --data - <<EOF
 {
-    "ddclient_daemon": "300",
-    "ddclient_host": "home.example.com",
-    "ddclient_ipv6": false,
-    "ddclient_apikey": "pk1_XXXXXXX",
-    "ddclient_secretapikey": "sk1_XXXXXXX",
-    "ddclient_root_domain": "example.com",
-    "ddclient_protocol": "porkbun",
-    "ddclient_server": ""
+    "host": "home.example.com",
+    "protocol": "porkbun",
+    "apikey": "pk1_XXXXXXX",
+    "secretapikey": "sk1_XXXXXXX",
+    "root_domain": "example.com"
 }
 EOF
 ```
 
-The above command will:
-- start and configure the ddclient instance
+`alter-host` takes the same fields plus the `id`. An empty or missing secret
+keeps the stored value. `remove-host` takes only the `id`:
+
+```
+api-cli run remove-host --agent module/ddclient1 --data '{"id": "a1b2c3d4"}'
+```
+
+Each change restarts ddclient with the new configuration.
+
+### Force an update
+
+ddclient sends an address only when it changes. `update-hosts` sends the
+current address of every host now, which is handy to check new credentials:
+
+```
+api-cli run update-hosts --agent module/ddclient1 --data '{}'
+```
+
+The ddclient output is in the task log, and the result lists the status of
+each host. All hosts go in one pass: ddclient forgets the status of the
+hosts left out of a pass.
 
 ## Protocols
 
@@ -100,10 +136,10 @@ Fields used by each protocol:
 | `porkbun` | `api.porkbun.com` | apikey, secretapikey, root-domain (optional) |
 | `zoneedit1` | `dynamic.zoneedit.com` | login, password |
 
-`configure-module` refuses a new protocol whose required fields are empty.
+`add-host` and `alter-host` refuse a protocol whose required fields are empty.
 If the stored setup is still incomplete, for example after an update, the
 host entry is not written, the reason is logged in the module journal and
-the Settings page shows it.
+the Settings page shows it. The other hosts are still updated.
 
 Secrets belong to the protocol they were given for: switching protocol
 clears them. With the same protocol, an empty secret keeps the stored one.
@@ -127,10 +163,22 @@ You can retrieve the configuration with
 api-cli run get-configuration --agent module/ddclient1
 ```
 
-Secrets are never sent back: `ddclient_password`, `ddclient_apikey` and
-`ddclient_secretapikey` are always empty strings. `ddclient_stored_secrets`
-lists the secrets that have a stored value, for example
-`["apikey", "secretapikey"]`.
+It returns the global settings and a `hosts` list. Secrets are never sent
+back: `stored_secrets` lists the ones that have a stored value, for example
+`["apikey", "secretapikey"]`. `entry_error` tells why a host entry is not
+written, or is `null`.
+
+`status` comes from the ddclient cache, kept in the `cache` volume:
+`state` is the ddclient status of the last attempt (`good`, `nochg`...), or
+`failed` when it failed. `ipv4`, `ipv6` and `mtime` describe the last
+successful update, `atime` the last attempt. `status` is `null` before the
+first attempt or when the container is down. No external service is called.
+
+## Update from 1.2.x
+
+The update moves the single host to the host list, with its secrets. The
+IPv4 address keeps coming from `api.ipify.org`. Backups taken with 1.2.x are
+moved the same way on restore.
 
 ## Update from 1.1.x
 
