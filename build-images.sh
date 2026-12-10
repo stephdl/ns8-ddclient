@@ -16,7 +16,7 @@ repobase="${REPOBASE:-ghcr.io/nethserver}"
 reponame="ddclient"
 # Node.js 25+ no longer ships Corepack, install it from npm
 # renovate: datasource=npm packageName=corepack
-corepack_version=0.36.0
+corepack_version=0.37.0
 ddclient_image="docker.io/linuxserver/ddclient:v4.0.0-ls239"
 
 # Show the ddclient version in the About page: the module version does not
