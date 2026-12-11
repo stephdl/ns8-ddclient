@@ -23,9 +23,13 @@ Check if ddclient is installed correctly
 
 Configure the stable release
     Skip If    '${SCENARIO}' != 'update'    scenario is ${SCENARIO}, nothing to update
-    # The single host form of 1.2.x
+    # The stable release is 2.x: the 1.x migration is covered by 30_update_hooks
     ${rc} =    Execute Command
-    ...    api-cli run module/${module_id}/configure-module --data '{"ddclient_host":"${OLD_HOST}","ddclient_server":"${NO_SERVER}","ddclient_login":"${TEST_LOGIN}","ddclient_password":"${TEST_PASSWORD}","ddclient_protocol":"dyndns2","ddclient_daemon":"600","ddclient_ipv6":true}'
+    ...    api-cli run module/${module_id}/configure-module --data '{"ddclient_daemon":"600","ddclient_ip_source":"web"}'
+    ...    return_rc=True  return_stdout=False
+    Should Be Equal As Integers    ${rc}  0
+    ${rc} =    Execute Command
+    ...    api-cli run module/${module_id}/add-host --data '{"host":"${OLD_HOST}","server":"${NO_SERVER}","login":"${TEST_LOGIN}","password":"${TEST_PASSWORD}","protocol":"dyndns2","ipv6":true}'
     ...    return_rc=True  return_stdout=False
     Should Be Equal As Integers    ${rc}  0
 
@@ -38,7 +42,7 @@ Update ddclient to the image under test
     ${image} =    Execute Command    runagent -m ${module_id} printenv IMAGE_URL
     Should Be Equal    ${image.strip()}    ${IMAGE_URL}
 
-Check if the stable setup is moved to the host list
+Check if the stable setup is kept on update
     Skip If    '${SCENARIO}' != 'update'    scenario is ${SCENARIO}, nothing to update
     ${config} =    Get configuration
     Should Be Equal    ${config}[ddclient_daemon]       600
