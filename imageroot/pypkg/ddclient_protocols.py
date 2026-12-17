@@ -272,6 +272,10 @@ def host_status(cache, entry):
         state = "failed"
     else:
         state = "unknown"
+    # ddclient 4.0.0 porkbun stores neither mtime nor the address, fixed in
+    # 4.0.1 (ddclient#885): a good status comes from the last attempt
+    if state == "good" and not mtime:
+        mtime = atime
     return {
         "state": state,
         "state_ipv6": line.get("status-ipv6", ""),
