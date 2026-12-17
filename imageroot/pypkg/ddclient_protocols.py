@@ -272,9 +272,10 @@ def host_status(cache, entry):
         state = "failed"
     else:
         state = "unknown"
-    # ddclient 4.0.0 porkbun stores neither mtime nor the address, fixed in
-    # 4.0.1 (ddclient#885): a good status comes from the last attempt
-    if state == "good" and not mtime:
+    # ddclient 4.0.0 porkbun stores neither mtime nor the address: a good
+    # status comes from the last attempt. Drop once the image ships ddclient
+    # 4.0.1 or later (ddclient#885)
+    if entry.get("protocol") == "porkbun" and state == "good" and not mtime:
         mtime = atime
     return {
         "state": state,
