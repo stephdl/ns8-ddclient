@@ -70,6 +70,13 @@ credentials. The Status column tells whether the provider accepted it. See
 
 ## Testing
 
+The unit tests in [tests/unit/](tests/unit/) check the host rules in a few seconds. They need
+only podman, and the CI runs them before each image build:
+
+```sh
+tests/unit/run.sh
+```
+
 The Robot Framework tests in [tests/](tests/) run in CI on a fresh NS8 node, one file per
 topic. They install the module, configure the global settings, add, change and remove hosts,
 and check the generated configuration, the secrets file, the validation errors, the forced
