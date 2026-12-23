@@ -70,8 +70,9 @@ credentials. The Status column tells whether the provider accepted it. See
 
 ## Testing
 
-The unit tests in [tests/unit/](tests/unit/) check the host rules in a few seconds. They need
-only podman, and the CI runs them before each image build:
+The unit tests in [tests/unit/](tests/unit/) check the host rules, the move of an old
+single host setup, the status of a host and the generated `ddclient.conf`, with no secret in
+it, in a few seconds. They need only podman, and the CI runs them before each image build:
 
 ```sh
 tests/unit/run.sh

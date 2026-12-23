@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
+import importlib.machinery
+import importlib.util
 import os
 import pathlib
 import sys
@@ -30,3 +32,15 @@ def dp(tmp_path, monkeypatch):
     monkeypatch.setattr(ddclient_protocols.subprocess, "run", not_faked)
     monkeypatch.setattr(ddclient_protocols.subprocess, "Popen", not_faked)
     return ddclient_protocols
+
+
+@pytest.fixture
+def write_conf(dp, monkeypatch):
+    """imageroot/bin/write-ddclient-conf, loaded by its path: it has no .py extension."""
+    path = str(ROOT / "imageroot/bin/write-ddclient-conf")
+    # The loader would write a __pycache__ next to the script
+    monkeypatch.setattr(sys, "dont_write_bytecode", True)
+    loader = importlib.machinery.SourceFileLoader("write_ddclient_conf", path)
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+    loader.exec_module(module)
+    return module
