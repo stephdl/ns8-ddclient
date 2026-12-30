@@ -1,5 +1,7 @@
 # API guide
 
+**English** · [Français](fr/api.md) · [Español](es/api.md) · [Italiano](it/api.md) · [Deutsch](de/api.md)
+
 This guide is for scripts and automation that drive the module with `api-cli` on the leader
 node. The examples use the instance `ddclient1`. Each action validates its input against the
 `validate-input.json` next to it in [imageroot/actions/](../imageroot/actions/).

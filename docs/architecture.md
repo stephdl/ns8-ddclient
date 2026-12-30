@@ -1,5 +1,7 @@
 # Architecture
 
+**English** · [Français](fr/architecture.md) · [Español](es/architecture.md) · [Italiano](it/architecture.md) · [Deutsch](de/architecture.md)
+
 This page is for developers who change the module. For day to day use, see the
 [Admin guide](admin-guide.md) and the [API guide](api.md).
 
