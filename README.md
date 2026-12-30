@@ -99,7 +99,6 @@ To run the suite on your own node, see [Tests](docs/architecture.md#tests).
 
 ## Translations
 
-The UI is translated into English, French, Italian, German, Spanish, Portuguese, Brazilian
-Portuguese, Basque and Arabic, in `ui/public/i18n/<lang>/translation.json`. This README and the
-pages of `docs/` are translated into French, Spanish, Italian and German, in `README.<lang>.md`
-and `docs/<lang>/`.
+The UI is translated into English, French, Italian, German, Spanish, Portuguese, Basque and
+Arabic, in `ui/public/i18n/<lang>/translation.json`. This README and the pages of `docs/` are
+translated into French, Spanish, Italian and German, in `README.<lang>.md` and `docs/<lang>/`.
