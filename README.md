@@ -1,5 +1,7 @@
 # ns8-ddclient
 
+**English** · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Deutsch](README.de.md)
+
 A [ddclient](https://ddclient.net) module for [NethServer 8](https://github.com/NethServer/ns8-core).
 It keeps dynamic DNS names pointed at the public address of your server, when your provider
 gives you an address that changes. One instance updates any number of host names, each with
@@ -94,3 +96,9 @@ it, updates it to the image under test, and checks the host is moved to the host
 its password before the rest of the suite runs.
 
 To run the suite on your own node, see [Tests](docs/architecture.md#tests).
+
+## Translations
+
+The UI is translated into English, French, Italian, German, Spanish, Portuguese, Basque and
+Arabic, in `ui/public/i18n/<lang>/translation.json`. This README and the pages of `docs/` are
+translated into French, Spanish, Italian and German, in `README.<lang>.md` and `docs/<lang>/`.

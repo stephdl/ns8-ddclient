@@ -8,7 +8,6 @@
     "de": "Hält dynamische DNS-Namen mit der öffentlichen Adresse des Servers aktuell, für viele Anbieter.",
     "es": "Mantiene los nombres DNS dinámicos al día con la dirección pública del servidor, para muchos proveedores.",
     "pt": "Mantém os nomes DNS dinâmicos atualizados com o endereço público do servidor, para muitos fornecedores.",
-    "pt_BR": "Mantém os nomes DNS dinâmicos atualizados com o endereço público do servidor, para muitos provedores.",
     "eu": "DNS izen dinamikoak zerbitzariaren helbide publikoarekin eguneratuta mantentzen ditu, hornitzaile askorentzat."
   },
   "categories": [
